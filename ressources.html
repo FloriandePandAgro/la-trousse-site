@@ -84,9 +84,76 @@ button:disabled{opacity:.6;cursor:default;transform:none;}
 .success-icon{font-size:48px;}
 .success h2{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:700;color:var(--navy-ink);}
 .success p{font-size:.93rem;color:var(--muted);line-height:1.6;}
-
+/* Invitation à laisser un avis, affichée une fois inscrit */
+.avis{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);width:100%;}
+/* La carte s'élargit pour les couvertures : 480px les écrase. */
+.card.large{max-width:940px;}
+.avis-titre{font-family:'Baloo 2',cursive;font-size:1.06rem;font-weight:700;color:var(--navy-ink);margin-bottom:4px;}
+.avis-sub{font-size:.88rem;color:var(--muted);margin-bottom:14px;}
+.avis-bulles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.avis-bulle{
+  display:inline-block;padding:8px 15px;border-radius:999px;
+  border:1.5px solid var(--line);background:#fff;
+  font-family:'Nunito Sans',system-ui,Arial,sans-serif;font-size:.88rem;font-weight:600;
+  color:var(--navy);text-decoration:none;transition:border-color .15s,color .15s,transform .15s;
+}
+.avis-bulle:hover{border-color:var(--navy);color:var(--navy-ink);transform:translateY(-1px);}
+.avis-bulle.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(30,45,90,.22);}
+.mat-q{font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;color:var(--navy-ink);text-align:center;margin-bottom:2px;}
+/* 4 colonnes sur ordinateur dans une carte large : les couvertures restent
+   parfaitement identifiables, et on voit plus de modèles sans défiler. */
+.avis-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.avis-carte{
+  display:block;background:#fff;border-radius:14px;overflow:hidden;text-decoration:none;
+  box-shadow:0 3px 12px rgba(30,45,90,.09);border:2px solid transparent;
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  /* 🔴 Ce sont des <button> : sans ça, le padding:16px de la règle globale
+     s'applique et mange 32 px sur 108 — la couverture perdait un tiers de sa
+     largeur pour du vide. C'était le « cadre inutile » visible à l'écran. */
+  padding:0;
+}
+.avis-carte:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(30,45,90,.17);border-color:var(--navy);}
+/* Un SEUL cadre : la carte blanche. Pas de fond gris derrière l'image, il
+   faisait un second cadre et volait de la place à la couverture. */
+.avis-carte img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block;background:none;padding:0;}
+.avis-carte span{
+  display:block;text-align:center;padding:6px 4px 8px;
+  font-size:.76rem;font-weight:800;color:var(--navy);
+}
+.avis-carte:hover span{color:var(--navy-ink);}
+.avis-carte.on{border-color:var(--navy);box-shadow:0 10px 26px rgba(30,45,90,.2);}
+/* Rappel de l'agenda choisi, au-dessus du formulaire */
+.agenda-choisi{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px;}
+.agenda-choisi img{height:74px;width:auto;border-radius:8px;background:#f6f8fc;padding:4px;}
+.agenda-choisi b{font-family:'Baloo 2',cursive;font-size:1rem;color:var(--navy-ink);}
+.agenda-choisi small{display:block;font-family:'Nunito Sans',sans-serif;font-size:.82rem;color:var(--muted);font-weight:600;}
+.lien-retour{
+  width:auto;background:none;border:0;box-shadow:none;padding:6px 0;margin:2px auto 0;
+  color:var(--muted);font-size:.84rem;font-weight:600;cursor:pointer;
+}
+.lien-retour:hover{background:none;color:var(--navy);transform:none;box-shadow:none;}
+/* Bouton d'avis Amazon sur l'écran final */
+.cta-avis{
+  display:inline-block;background:var(--navy);color:#fff;border-radius:12px;
+  padding:14px 22px;font-size:.97rem;font-weight:800;text-decoration:none;
+  box-shadow:0 6px 20px rgba(30,45,90,.2);transition:background .18s,transform .18s;
+}
+.cta-avis:hover{background:var(--accent);transform:translateY(-2px);}
+@media(max-width:760px){
+  /* 3 colonnes sur mobile : à 2, il faut défiler beaucoup trop pour voir la
+     série entière. Toute la place gagnée va à l'image, pas aux marges. */
+  .avis-grille{grid-template-columns:repeat(3,1fr);gap:4px;}
+  .avis-carte{border-width:1px;border-radius:10px;}
+  .avis-carte span{padding:4px 2px 6px;}
+}
 @media(max-width:520px){
   .card{padding:36px 24px;}
+  /* À l'étape des couvertures, la carte va quasiment bord à bord : chaque
+     pixel de marge est un pixel de moins sur la couverture, et c'est elle
+     qu'on doit reconnaître. */
+  body:has(.card.large){padding:10px;}
+  .card.large{padding:24px 4px;border-radius:16px;}
+  .avis-carte span{font-size:.66rem;line-height:1.2;}
 }
 </style>
 </head>
@@ -100,16 +167,43 @@ button:disabled{opacity:.6;cursor:default;transform:none;}
     <h1>Le kit pour <em>mieux gérer ta classe</em></h1>
     <p class="sub">Planning, suivi des élèves et fiches pratiques — reçois tout gratuitement par email.</p>
 
-    <form class="form" id="lt-rsc-form" name="ressources" method="POST" netlify>
-      <input type="hidden" name="form-name" value="ressources">
+    <!-- Étape 1 — la matière -->
+    <div id="etape-matiere">
+      <div class="mat-q">Tu es prof de…</div>
+      <div class="avis-bulles" id="mat-choix">
+        <!-- Le libellé affiché garde « (Pandagro) » : l'agenda de SVT est le seul
+           co-signé, et les profs de SVT connaissent la marque par ce nom-là.
+           `data-nom` porte le nom PROPRE, celui qui part dans le CRM. -->
+      <button type="button" class="avis-bulle" data-s="svt" data-nom="SVT">🔬 SVT (Pandagro)</button>
+        <button type="button" class="avis-bulle" data-s="maths">📐 Maths</button>
+        <button type="button" class="avis-bulle" data-s="pc">⚗️ Physique-Chimie</button>
+        <button type="button" class="avis-bulle" data-s="francais">📖 Français</button>
+        <button type="button" class="avis-bulle" data-s="hg">🌍 Histoire-Géo</button>
+        <button type="button" class="avis-bulle" data-s="eps">⚽ EPS</button>
+        <button type="button" class="avis-bulle" data-s="espagnol">🇪🇸 Espagnol</button>
+        <button type="button" class="avis-bulle" data-s="anglais">🇬🇧 Anglais</button>
+        <!-- `data-nom` : le libellé affiché est long, mais c'est « Enseignant »
+             qui doit rester dans la fiche contact et dans les mails. -->
+        <button type="button" class="avis-bulle" data-s="enseignant" data-nom="Enseignant">📋 Enseignant autre matière</button>
+      </div>
+    </div>
+
+    <!-- Étape 2 — l'inscription.
+         🔴 L'ancienne étape « quel agenda exactement » (grille de couvertures)
+         a été SUPPRIMÉE le 23/08/2026. Le kit est le même pour tout le monde :
+         seules les anecdotes changent, et elles dépendent de la MATIÈRE, pas de
+         la couverture. Faire cliquer sur l'une des 18 couvertures de SVT pour
+         arriver au même contenu ne servait qu'à collecter un ASIN, et cet ASIN
+         ne sert plus à rien depuis que l'avis passe par les commandes Amazon. -->
+    <form class="form" id="lt-rsc-form" name="ressources" style="display:none;">
+      <div class="agenda-choisi" id="agenda-choisi"></div>
       <input class="lt-rsc-input" type="text" name="firstName" placeholder="Ton prénom" autocomplete="given-name">
       <input class="lt-rsc-input" type="email" name="email" placeholder="Ton adresse email" autocomplete="email" required>
       <button class="lt-rsc-submit" type="submit">Recevoir le kit gratuitement →</button>
+      <button type="button" class="lien-retour" id="retour-matiere">← changer de matière</button>
       <p class="error" id="form-error">L'inscription n'a pas abouti. Réessaie, ou écris-nous à
         <a href="/cdn-cgi/l/email-protection#87e4e8e9f3e6e4f3c7ebe6aaf3f5e8f2f4f4e2a9e1f5"><span class="__cf_email__" data-cfemail="086b67667c696b7c486469257c7a677d7b7b6d266e7a">[email&#160;protected]</span></a>.</p>
-      <p class="legal">Pas de spam. Désinscription en un clic.<br>
-        Tes données servent uniquement à t'envoyer ces ressources —
-        <a href="/confidentialite">politique de confidentialité</a>.</p>
+      <p class="legal">Pas de spam. Désinscription en un clic.</p>
     </form>
   </div>
 
@@ -117,13 +211,58 @@ button:disabled{opacity:.6;cursor:default;transform:none;}
     <div class="success-icon">🎉</div>
     <h2>C'est dans ta boîte !</h2>
     <p>Vérifie tes spams si tu ne reçois rien dans les 5 minutes.</p>
+
+    <div class="avis">
+      <div class="avis-titre">En attendant, laisse-nous un avis ⭐</div>
+      <div class="avis-sub">Ton avis aide vraiment les autres profs à choisir.</div>
+      <div id="avis-cta"></div>
+      <p class="legal" style="margin-top:10px">Le lien ouvre <b>tes achats Amazon à évaluer</b> : il faut être connecté au compte qui a commandé l'agenda.</p>
+    </div>
   </div>
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
-document.getElementById('lt-rsc-form').addEventListener('submit', function(e) {
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script src="/js/agendas.js"></script>
+<script>
+// Parcours en 3 temps : matière → agenda précis → inscription.
+// L'intérêt du 2e temps n'est pas cosmétique : il fait entrer en base
+// L'AGENDA EXACTEMENT commandé (matière + numéro + ASIN), ce qu'un simple
+// champ « matière » ne donnerait pas.
+//
+// Les couvertures et leurs ASIN viennent de /js/agendas.js — source unique,
+// partagée avec /agenda-votre-avis-compte. Ne pas recopier la liste ici.
+
+var choix = { matiere: null, nomMatiere: '' };
+
+var elMatiere = document.getElementById('etape-matiere');
+var elForm    = document.getElementById('lt-rsc-form');
+var carte     = document.querySelector('.card');
+
+function montrer(etape) {
+  elMatiere.style.display = etape === 'matiere' ? '' : 'none';
+  elForm.style.display    = etape === 'form'    ? 'flex' : 'none';
+}
+
+// ── Étape 1 : la matière — c'est le SEUL choix qui change quelque chose
+document.getElementById('mat-choix').addEventListener('click', function(e) {
+  var b = e.target.closest('.avis-bulle');
+  if (!b) return;
+  choix.matiere = b.dataset.s;
+  // `data-nom` d'abord : le bouton SVT affiche « SVT (Pandagro) », mais c'est
+  // « SVT » qui doit partir dans `agenda_commande` et dans les mails. Sans ça,
+  // la fiche contact enregistrerait « SVT (Pandagro) ».
+  choix.nomMatiere = b.dataset.nom || b.textContent.replace(/^[^\w]+/, '').trim();
+  document.getElementById('agenda-choisi').innerHTML =
+    '<div><b>' + choix.nomMatiere + '</b><small>Reçois ton kit gratuit</small></div>';
+  montrer('form');
+});
+
+document.getElementById('retour-matiere').addEventListener('click', function(){ montrer('matiere'); });
+
+// ── Étape 3 : l'inscription
+elForm.addEventListener('submit', function(e) {
   e.preventDefault();
-  var btn = this.querySelector('button');
+  var btn = this.querySelector('button[type="submit"]');
   btn.disabled = true;
   btn.textContent = 'Envoi en cours…';
   // Poste vers /api/subscribe (systeme.io, tag « La Trousse - Ressources »),
@@ -132,16 +271,25 @@ document.getElementById('lt-rsc-form').addEventListener('submit', function(e) {
   // STOCKER l'adresse : des acheteurs ont scanné le QR code de l'agenda sans
   // jamais rien recevoir. Ne pas revenir en arrière sans rebrancher un envoi.
   var data = new FormData(this);
-  fetch('/api/subscribe', {
+  (window.ltEnvoyer || window.fetch)('/api/subscribe', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({
       email: (data.get('email') || '').trim(),
-      firstName: (data.get('firstName') || '').trim()
+      firstName: (data.get('firstName') || '').trim(),
+      matiere: choix.matiere || '',
+      nomMatiere: choix.nomMatiere || ''
     })
   }).then(function(r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
+    // Un SEUL lien d'avis, partout : la page des achats à évaluer. Amazon y
+    // retrouve la commande tout seul, ce qu'aucun lien par ASIN ne garantissait
+    // (le lien direct tombe à côté selon le compte, et on n'a plus l'ASIN).
+    document.getElementById('avis-cta').innerHTML =
+      '<a class="cta-avis" href="' + LT_REVIEW_ORDERS
+      + '" target="_blank" rel="noopener noreferrer">⭐ Laisser mon avis sur Amazon</a>';
     document.getElementById('form-block').style.display = 'none';
+    carte.classList.remove('large');
     document.getElementById('form-success').style.display = 'flex';
   }).catch(function() {
     // Un échec doit se voir : sinon l'inscrit croit être inscrit et attend un
@@ -152,11 +300,1157 @@ document.getElementById('lt-rsc-form').addEventListener('submit', function(e) {
     if (err) err.classList.add('show');
   });
 });
+
+montrer('matiere');
 </script>
-<footer style="text-align:center;padding:26px 20px 30px;font-family:'Nunito Sans',system-ui,Arial,sans-serif;font-size:13px;color:#94a0bd;background:transparent;">
-  <a href="/mentions-legales" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Mentions légales</a>
-  <a href="/confidentialite" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Confidentialité</a>
-  <a href="/cdn-cgi/l/email-protection#44272b2a302527300428256930362b313737216a2236" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Contact</a>
-</footer>
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+<!-- Pas de lien « Contact » en pied de page : la bulle flottante en bas à droite
+     fait déjà le travail, le doublon n'apportait rien. -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/js/garde.js" defer></script><script src="/js/stats.js" defer></script>
+
+<!-- Bulles flottantes, reprises telles quelles des pages agenda pour que le
+     site garde le même comportement partout. Le lien Amazon est générique
+     Seule la bulle de contact est gardée : ces pages s'adressent à quelqu'un
+     qui a DÉJÀ acheté son agenda, lui proposer de l'acheter n'a pas de sens. -->
+<style>
+/* ============================================================
+     CONTENEUR DES BULLES
+     ============================================================ */
+
+  #lt-buttons {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    z-index: 2147483647 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .lt-bubble-wrapper {
+    position: relative !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .lt-floating-button {
+    position: relative !important;
+
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    min-height: 58px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    margin: 0 !important;
+    padding: 6px !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+    outline: none !important;
+
+    text-decoration: none !important;
+    cursor: pointer !important;
+
+    box-shadow:
+      0 5px 17px rgba(0, 0, 0, 0.20),
+      0 2px 6px rgba(0, 0, 0, 0.10) !important;
+
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease !important;
+  }
+
+  .lt-floating-button:hover {
+    transform: translateY(-2px) scale(1.05) !important;
+
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.24),
+      0 3px 8px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  .lt-floating-button:active {
+    transform: scale(0.96) !important;
+  }
+
+  /* ============================================================
+     CROIX DE FERMETURE
+     ============================================================ */
+
+  .lt-bubble-close {
+    position: absolute !important;
+    top: -6px !important;
+    right: -6px !important;
+    z-index: 10 !important;
+
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 1px solid #e1e1e1 !important;
+    border-radius: 50% !important;
+
+    background: #ffffff !important;
+    color: #555555 !important;
+
+    font-family: Arial, sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+
+    cursor: pointer !important;
+    pointer-events: auto !important;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  .lt-bubble-close:hover {
+    background: #eeeeee !important;
+    color: #111111 !important;
+  }
+
+  /* ============================================================
+     AMAZON
+     ============================================================ */
+
+  #lt-amazon-button {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+  }
+
+  #lt-amazon-button img {
+    display: block !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    max-width: 40px !important;
+    max-height: 40px !important;
+
+    object-fit: contain !important;
+  }
+
+  /* ============================================================
+     BOOKMUNDO
+     ============================================================ */
+
+  #lt-bookmundo-button {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+  }
+
+  #lt-bookmundo-button img {
+    display: block !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    max-width: 41px !important;
+    max-height: 41px !important;
+
+    object-fit: contain !important;
+  }
+
+  /* ============================================================
+     CONTACT LA TROUSSE
+     ============================================================ */
+
+  #lt-contact-button {
+    padding: 3px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+
+    animation: lt-contact-bounce 2.6s ease-in-out infinite !important;
+  }
+
+  #lt-contact-button:hover {
+    animation: none !important;
+  }
+
+  #lt-contact-button img {
+    display: block !important;
+    width: 38px !important;
+    height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+    object-fit: contain !important;
+  }
+
+  #lt-contact-badge {
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+
+    width: 22px !important;
+    height: 22px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border: 1px solid #ffffff !important;
+    border-radius: 50% !important;
+
+    background: #ffffff !important;
+
+    font-size: 12px !important;
+    line-height: 1 !important;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  @keyframes lt-contact-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* ============================================================
+     TEXTES AU SURVOL
+     ============================================================ */
+
+  .lt-floating-button::before {
+    position: absolute !important;
+    right: calc(100% + 10px) !important;
+    top: 50% !important;
+
+    transform: translateY(-50%) translateX(5px) !important;
+
+    padding: 7px 10px !important;
+
+    border-radius: 8px !important;
+
+    background: rgba(20, 20, 20, 0.92) !important;
+    color: #ffffff !important;
+
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+
+    pointer-events: none !important;
+
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0.2s ease !important;
+  }
+
+  #lt-amazon-button::before {
+    content: "Acheter sur Amazon" !important;
+  }
+
+  #lt-bookmundo-button::before {
+    content: "Acheter sur Bookmundo" !important;
+  }
+
+  #lt-contact-button::before {
+    content: "Nous contacter" !important;
+  }
+
+  .lt-floating-button:hover::before {
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: translateY(-50%) translateX(0) !important;
+  }
+
+  /* ============================================================
+     FENÊTRE DE CONTACT
+     ============================================================ */
+
+  #lt-contact-window {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 88px !important;
+    z-index: 2147483646 !important;
+
+    width: 355px !important;
+    max-width: calc(100vw - 30px) !important;
+
+    display: none !important;
+    flex-direction: column !important;
+
+    overflow: hidden !important;
+
+    border: 1px solid rgba(11, 35, 79, 0.10) !important;
+    border-radius: 18px !important;
+
+    background: #ffffff !important;
+
+    box-shadow:
+      0 15px 50px rgba(0, 0, 0, 0.24),
+      0 4px 12px rgba(0, 0, 0, 0.10) !important;
+  }
+
+  #lt-contact-window.lt-open {
+    display: flex !important;
+
+    animation: lt-window-open 0.22s ease-out !important;
+  }
+
+  @keyframes lt-window-open {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* ============================================================
+     HEADER DE LA FENÊTRE
+     ============================================================ */
+
+  #lt-contact-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+
+    padding: 15px 17px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+  }
+
+  #lt-header-logo-box {
+    width: 62px !important;
+    height: 62px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-shrink: 0 !important;
+
+    padding: 2px !important;
+
+    border: 2px solid rgba(255, 255, 255, 0.45) !important;
+    border-radius: 50% !important;
+
+    background: rgba(255, 255, 255, 0.10) !important;
+  }
+
+  #lt-header-logo {
+    display: block !important;
+
+    width: 58px !important;
+    height: 58px !important;
+
+    max-width: 58px !important;
+    max-height: 58px !important;
+
+    object-fit: contain !important;
+  }
+
+  #lt-header-information {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  #lt-header-title {
+    color: #ffffff !important;
+
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+  }
+
+  #lt-header-status {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+
+    margin-top: 4px !important;
+
+    color: rgba(255, 255, 255, 0.80) !important;
+
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+
+  #lt-header-status::before {
+    content: "" !important;
+
+    display: block !important;
+
+    width: 8px !important;
+    height: 8px !important;
+
+    flex-shrink: 0 !important;
+
+    border-radius: 50% !important;
+
+    background: #4ee27d !important;
+  }
+
+  #lt-close-button {
+    width: 34px !important;
+    height: 34px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-shrink: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+
+    background: transparent !important;
+    color: #ffffff !important;
+
+    font-size: 22px !important;
+    line-height: 1 !important;
+
+    cursor: pointer !important;
+  }
+
+  #lt-close-button:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  /* ============================================================
+     CORPS DU FORMULAIRE
+     ============================================================ */
+
+  #lt-contact-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 13px !important;
+
+    padding: 18px !important;
+
+    background: #ffffff !important;
+  }
+
+  #lt-welcome-message {
+    padding: 13px 14px !important;
+
+    border-radius: 5px 16px 16px 16px !important;
+
+    background: #f0f4fa !important;
+    color: #222222 !important;
+
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+
+  .lt-field {
+    width: 100% !important;
+
+    margin: 0 !important;
+    padding: 11px 13px !important;
+
+    border: 1.5px solid #dfe4ec !important;
+    border-radius: 10px !important;
+
+    outline: none !important;
+
+    background: #ffffff !important;
+    color: #222222 !important;
+
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease !important;
+  }
+
+  .lt-field:focus {
+    border-color: #18458d !important;
+
+    box-shadow: 0 0 0 3px rgba(24, 69, 141, 0.10) !important;
+  }
+
+  #lt-message {
+    min-height: 105px !important;
+    resize: vertical !important;
+  }
+
+  #lt-send-button {
+    width: 100% !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+
+    margin: 0 !important;
+    padding: 12px 14px !important;
+
+    border: none !important;
+    border-radius: 10px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+
+    color: #ffffff !important;
+
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+
+    cursor: pointer !important;
+
+    transition:
+      filter 0.15s ease,
+      transform 0.1s ease !important;
+  }
+
+  #lt-send-button:hover {
+    filter: brightness(1.07) !important;
+  }
+
+  #lt-send-button:active {
+    transform: scale(0.98) !important;
+  }
+
+  #lt-send-button:disabled {
+    cursor: wait !important;
+    opacity: 0.75 !important;
+  }
+
+  #lt-success-message,
+  #lt-error-message {
+    display: none !important;
+
+    padding: 12px 14px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+  }
+
+  #lt-success-message {
+    border: 1px solid #a5d6a7 !important;
+
+    background: #e8f5e9 !important;
+    color: #2e7d32 !important;
+  }
+
+  #lt-error-message {
+    border: 1px solid #ef9a9a !important;
+
+    background: #ffebee !important;
+    color: #c62828 !important;
+  }
+
+  .lt-spinner {
+    width: 16px !important;
+    height: 16px !important;
+
+    border: 2px solid rgba(255, 255, 255, 0.40) !important;
+    border-top-color: #ffffff !important;
+    border-radius: 50% !important;
+
+    animation: lt-spinner-rotation 0.7s linear infinite !important;
+  }
+
+  @keyframes lt-spinner-rotation {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ============================================================
+     MOBILE
+     ============================================================ */
+
+  @media screen and (max-width: 640px) {
+    #lt-buttons {
+      right: 10px !important;
+      bottom: 12px !important;
+      gap: 9px !important;
+    }
+
+    .lt-floating-button {
+      width: 52px !important;
+      height: 52px !important;
+      min-width: 52px !important;
+      min-height: 52px !important;
+
+      padding: 5px !important;
+    }
+
+    #lt-amazon-button img {
+      max-width: 36px !important;
+      max-height: 36px !important;
+    }
+
+    #lt-bookmundo-button img {
+      max-width: 37px !important;
+      max-height: 37px !important;
+    }
+
+    #lt-contact-button {
+      padding: 2px !important;
+    }
+
+    #lt-contact-button img {
+    width: 34px !important;
+    height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
+
+    #lt-contact-badge {
+      width: 20px !important;
+      height: 20px !important;
+
+      font-size: 11px !important;
+    }
+
+    #lt-contact-window {
+      left: 10px !important;
+      right: 10px !important;
+      bottom: 75px !important;
+
+      width: auto !important;
+      max-width: none !important;
+      max-height: calc(100vh - 90px) !important;
+
+      overflow-y: auto !important;
+    }
+
+    #lt-header-logo-box {
+      width: 58px !important;
+      height: 58px !important;
+    }
+
+    #lt-header-logo {
+      width: 54px !important;
+      height: 54px !important;
+
+      max-width: 54px !important;
+      max-height: 54px !important;
+    }
+
+    .lt-floating-button::before {
+      display: none !important;
+    }
+  }
+</style>
+
+<div id="lt-widget">
+
+  <div id="lt-buttons">
+
+    <!-- AMAZON -->
+
+    
+
+    <!-- BOOKMUNDO -->
+
+    
+
+    <!-- CONTACT -->
+
+    <div
+      id="lt-contact-wrapper"
+      class="lt-bubble-wrapper"
+    >
+      <button
+        class="lt-bubble-close"
+        type="button"
+        data-target="lt-contact-wrapper"
+        aria-label="Masquer la bulle de contact"
+      >
+        ×
+      </button>
+
+      <button
+        id="lt-contact-button"
+        class="lt-floating-button"
+        type="button"
+        aria-label="Contacter La trousse"
+        title="Contacter La trousse"
+      >
+        <img
+          src="/img/logo-blanc-sans-fond-sans-ecriture-la-trousse.png"
+          alt="La trousse"
+        >
+
+        <span
+          id="lt-contact-badge"
+          aria-hidden="true"
+        >
+          💬
+        </span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ==========================================================
+       FENÊTRE DE CONTACT
+       ========================================================== -->
+
+  <div
+    id="lt-contact-window"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Formulaire de contact La trousse"
+  >
+
+    <div id="lt-contact-header">
+
+      <div id="lt-header-logo-box">
+        <img
+          id="lt-header-logo"
+          src="/img/logo-blanc-sans-fond-sans-ecriture-la-trousse.png"
+          alt="La trousse"
+        >
+      </div>
+
+      <div id="lt-header-information">
+        <div id="lt-header-title">
+          La trousse
+        </div>
+
+        <div id="lt-header-status">
+          En ligne · répond rapidement
+        </div>
+      </div>
+
+      <button
+        id="lt-close-button"
+        type="button"
+        aria-label="Fermer le formulaire"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <div id="lt-contact-body">
+
+      <div id="lt-welcome-message">
+        Bonjour 👋<br>
+        Une question sur nos agendas ? Envoyez-nous votre message et nous
+        vous répondrons dans les plus brefs délais.
+        <br><br>
+        <strong>L’équipe La trousse 😊</strong>
+      </div>
+
+      <input
+        id="lt-email"
+        class="lt-field"
+        type="email"
+        placeholder="Votre adresse e-mail"
+        autocomplete="email"
+      >
+
+      <textarea
+        id="lt-message"
+        class="lt-field"
+        placeholder="Écrivez votre message ici..."
+      ></textarea>
+
+      <button
+        id="lt-send-button"
+        type="button"
+      >
+        ✉️ Envoyer le message
+      </button>
+
+      <div id="lt-success-message">
+        ✅ Votre message a bien été envoyé. Un e-mail de confirmation vient de vous être adressé.
+      </div>
+
+      <div id="lt-error-message">
+        Une erreur est survenue. Vérifiez les informations indiquées et réessayez.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
+
+<script>
+  (function () {
+    var LT_CONFIG = {
+      publicKey: "1JxSuGDrkeYVU0IV-",
+      serviceId: "service_l3swpxd",
+      templateId: "template_mlsp1tl"
+    };
+
+    var ltChatIsOpen = false;
+
+    function ltGetElement(id) {
+      return document.getElementById(id);
+    }
+
+    function ltHideFeedback() {
+      var successMessage =
+        ltGetElement("lt-success-message");
+
+      var errorMessage =
+        ltGetElement("lt-error-message");
+
+      if (successMessage) {
+        successMessage.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+      }
+
+      if (errorMessage) {
+        errorMessage.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+      }
+    }
+
+    function ltOpenWindow() {
+      var contactWindow =
+        ltGetElement("lt-contact-window");
+
+      var contactButton =
+        ltGetElement("lt-contact-button");
+
+      if (!contactWindow) {
+        return;
+      }
+
+      ltChatIsOpen = true;
+
+      contactWindow.classList.add("lt-open");
+
+      contactWindow.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      if (contactButton) {
+        contactButton.style.animation = "none";
+      }
+
+      setTimeout(function () {
+        var emailField =
+          ltGetElement("lt-email");
+
+        if (emailField) {
+          emailField.focus();
+        }
+      }, 150);
+    }
+
+    function ltCloseWindow() {
+      var contactWindow =
+        ltGetElement("lt-contact-window");
+
+      if (!contactWindow) {
+        return;
+      }
+
+      ltChatIsOpen = false;
+
+      contactWindow.classList.remove("lt-open");
+
+      contactWindow.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    function ltToggleWindow() {
+      if (ltChatIsOpen) {
+        ltCloseWindow();
+      } else {
+        ltOpenWindow();
+      }
+    }
+
+    function ltHideBubble(targetId) {
+      var wrapper =
+        ltGetElement(targetId);
+
+      if (!wrapper) {
+        return;
+      }
+
+      wrapper.style.setProperty(
+        "display",
+        "none",
+        "important"
+      );
+
+      if (targetId === "lt-contact-wrapper") {
+        ltCloseWindow();
+      }
+    }
+
+    function ltSendMessage() {
+      var emailField =
+        ltGetElement("lt-email");
+
+      var messageField =
+        ltGetElement("lt-message");
+
+      var sendButton =
+        ltGetElement("lt-send-button");
+
+      var successMessage =
+        ltGetElement("lt-success-message");
+
+      var errorMessage =
+        ltGetElement("lt-error-message");
+
+      if (
+        !emailField ||
+        !messageField ||
+        !sendButton ||
+        !successMessage ||
+        !errorMessage
+      ) {
+        return;
+      }
+
+      ltHideFeedback();
+
+      var customerEmail =
+        emailField.value.trim();
+
+      var customerMessage =
+        messageField.value.trim();
+
+      if (!customerEmail) {
+        alert("Merci d’indiquer votre adresse e-mail.");
+
+        emailField.focus();
+
+        return;
+      }
+
+      var emailPattern =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailPattern.test(customerEmail)) {
+        alert("L’adresse e-mail indiquée n’est pas valide.");
+
+        emailField.focus();
+
+        return;
+      }
+
+      if (!customerMessage) {
+        alert("Merci d’écrire votre message.");
+
+        messageField.focus();
+
+        return;
+      }
+
+      sendButton.disabled = true;
+
+      sendButton.innerHTML =
+        '<span class="lt-spinner"></span>' +
+        '<span>Envoi en cours...</span>';
+
+      var templateParameters = {
+        from_name: "Visiteur du site",
+        from_email: customerEmail,
+        email: customerEmail,
+        reply_to: customerEmail,
+        message: customerMessage,
+        page_url: window.location.href,
+        website_name: "La trousse"
+      };
+
+      emailjs
+        .send(
+          LT_CONFIG.serviceId,
+          LT_CONFIG.templateId,
+          templateParameters
+        )
+        .then(function () {
+          sendButton.disabled = false;
+
+          sendButton.innerHTML =
+            "✉️ Envoyer le message";
+
+          successMessage.style.setProperty(
+            "display",
+            "block",
+            "important"
+          );
+
+          emailField.value = "";
+          messageField.value = "";
+        })
+        .catch(function (error) {
+          sendButton.disabled = false;
+
+          sendButton.innerHTML =
+            "✉️ Envoyer le message";
+
+          var errorDetails =
+            error && error.text
+              ? error.text
+              : "Erreur inconnue";
+
+          errorMessage.textContent =
+            "Une erreur est survenue : " +
+            errorDetails;
+
+          errorMessage.style.setProperty(
+            "display",
+            "block",
+            "important"
+          );
+
+          console.error(
+            "Erreur EmailJS :",
+            error
+          );
+        });
+    }
+
+    function ltInit() {
+      if (typeof emailjs === "undefined") {
+        console.error(
+          "EmailJS n’a pas été chargé."
+        );
+
+        return;
+      }
+
+      try {
+        emailjs.init({
+          publicKey: LT_CONFIG.publicKey
+        });
+      } catch (error) {
+        console.error(
+          "Erreur d’initialisation EmailJS :",
+          error
+        );
+      }
+
+      var contactButton =
+        ltGetElement("lt-contact-button");
+
+      var closeButton =
+        ltGetElement("lt-close-button");
+
+      var sendButton =
+        ltGetElement("lt-send-button");
+
+      if (contactButton) {
+        contactButton.addEventListener(
+          "click",
+          ltToggleWindow
+        );
+      }
+
+      if (closeButton) {
+        closeButton.addEventListener(
+          "click",
+          ltCloseWindow
+        );
+      }
+
+      if (sendButton) {
+        sendButton.addEventListener(
+          "click",
+          ltSendMessage
+        );
+      }
+
+      var bubbleCloseButtons =
+        document.querySelectorAll(
+          "#lt-widget .lt-bubble-close"
+        );
+
+      bubbleCloseButtons.forEach(
+        function (button) {
+          button.addEventListener(
+            "click",
+            function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+
+              var targetId =
+                button.getAttribute(
+                  "data-target"
+                );
+
+              ltHideBubble(targetId);
+            }
+          );
+        }
+      );
+
+      document.addEventListener(
+        "keydown",
+        function (event) {
+          if (
+            event.key === "Escape" &&
+            ltChatIsOpen
+          ) {
+            ltCloseWindow();
+          }
+        }
+      );
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        ltInit
+      );
+    } else {
+      ltInit();
+    }
+  })();
+</script>
+
+</body>
 </html>

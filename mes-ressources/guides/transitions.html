@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transitions et temps morts — La Trousse</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --marine: #1e2d5a; --marine-fonce: #16213f; --bleu: #3d5fc4;
+    --encre: #16213f; --gris: #5f6c8a; --trait: #e3e8f2;
+    --creme: #eff2f9; --taille: 18px;
+    --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--police); color: var(--encre); background: #fff;
+          font-size: var(--taille); line-height: 1.68; -webkit-text-size-adjust: 100%; }
+
+  .outils { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.96);
+             backdrop-filter: blur(8px); border-bottom: 1px solid var(--trait); }
+  .outils .dedans { max-width: 720px; margin: 0 auto; padding: 9px 18px;
+                     display: flex; align-items: center; gap: 9px; }
+  .retour { font-size: .82rem; color: var(--gris); text-decoration: none; flex: 1;
+             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .retour:hover { color: var(--encre); }
+  .outils button, .outils a.pdf { font: inherit; font-size: .8rem; font-weight: 600;
+      border: 1px solid var(--trait); background: #fff; color: var(--encre);
+      border-radius: 7px; cursor: pointer; padding: 6px 11px; text-decoration: none;
+      line-height: 1.2; white-space: nowrap; }
+  .outils button:hover { border-color: var(--encre); }
+  .outils .zoom { font-weight: 700; min-width: 34px; }
+  .outils a.pdf { background: var(--marine); border-color: var(--marine); color: #fff; }
+  #ecouter { background: var(--creme); border-color: var(--trait); }
+  #ecouter.actif { background: var(--marine); border-color: var(--marine); color: #fff; }
+  #ecouter[hidden] { display: none; }
+  #vitesse { font: inherit; font-size: .78rem; font-weight: 600; color: var(--encre);
+              border: 1px solid var(--trait); border-radius: 7px; padding: 6px 4px;
+              background: #fff; cursor: pointer; }
+  #vitesse[hidden] { display: none; }
+  #stopper[hidden] { display: none; }
+  #stopper { background: var(--creme); padding: 6px 10px; }
+  #partager { display: inline-flex; align-items: center; justify-content: center;
+               padding: 6px 9px; background: #fff; }
+  #partager:hover { border-color: var(--marine); color: var(--marine); }
+  .menu-partage { position: absolute; right: 14px; top: 46px; z-index: 20;
+                   background: #fff; border: 1px solid var(--trait); border-radius: 10px;
+                   box-shadow: 0 8px 26px rgba(22,33,63,.16); padding: 6px; min-width: 200px; }
+  .menu-partage button, .menu-partage a { display: block; width: 100%; text-align: left;
+      font: inherit; font-size: .85rem; font-weight: 500; border: 0; background: none;
+      color: var(--encre); padding: 9px 11px; border-radius: 7px; cursor: pointer;
+      text-decoration: none; }
+  .menu-partage button:hover, .menu-partage a:hover { background: var(--creme); }
+
+  /* Piste de lecture : un repère par paragraphe, pour sauter où on veut */
+  .piste { max-width: 720px; margin: 0 auto; padding: 0 18px 10px;
+            display: flex; align-items: center; gap: 11px; position: relative; }
+  .piste[hidden] { display: none; }
+  .reperes { position: absolute; left: 18px; right: 92px; top: 50%;
+              transform: translateY(-50%); height: 12px; pointer-events: none; }
+  .reperes i { position: absolute; top: 3px; width: 2px; height: 6px;
+                background: #c3ccdf; border-radius: 1px; }
+  .reperes i.passe { background: var(--marine); }
+  #curseur { -webkit-appearance: none; appearance: none; flex: 1; height: 12px;
+              background: transparent; cursor: pointer; margin: 0; }
+  #curseur::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+              background: linear-gradient(to right, var(--marine) var(--avance,0%),
+                                          var(--trait) var(--avance,0%)); }
+  #curseur::-moz-range-track { height: 4px; border-radius: 2px; background: var(--trait); }
+  #curseur::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--marine); }
+  #curseur::-webkit-slider-thumb { -webkit-appearance: none; appearance: none;
+              width: 15px; height: 15px; border-radius: 50%; background: var(--marine);
+              border: 2px solid #fff; box-shadow: 0 1px 4px rgba(22,33,63,.35); margin-top: -5.5px; }
+  #curseur::-moz-range-thumb { width: 13px; height: 13px; border: 2px solid #fff;
+              border-radius: 50%; background: var(--marine); }
+  .minutage { font-size: .74rem; font-weight: 600; color: var(--gris);
+               min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+  .lu { background: #eef2fb; border-radius: 3px; }            /* bloc en cours */
+  .mot { background: #ffe08a; border-radius: 3px; box-shadow: 0 0 0 2px #ffe08a; }
+
+  article { max-width: 720px; margin: 0 auto; padding: 30px 18px 90px; }
+  h1 { font-size: 1.85em; line-height: 1.22; letter-spacing: -.02em; margin: 0 0 .55em; }
+  h2 { font-size: 1.16em; margin: 2.1em 0 .55em; letter-spacing: -.01em; color: var(--marine);
+        padding-bottom: .3em; border-bottom: 2px solid var(--creme); }
+  p { margin: 0 0 1.05em; }
+  ul, ol { margin: 0 0 1.15em; padding-left: 1.35em; }
+  li { margin-bottom: .42em; }
+  li::marker { color: var(--marine); font-weight: 600; }
+  strong { font-weight: 700; }
+  .dit { color: var(--marine); background: var(--creme); border-radius: 4px;
+          padding: .06em .3em; font-style: italic; }
+  .chapeau { color: var(--gris); font-size: 1.02em; margin-bottom: 2em;
+              padding-bottom: 1.3em; border-bottom: 1px solid var(--trait); }
+  .pied { margin-top: 3.2em; padding-top: 1.3em; border-top: 1px solid var(--trait);
+           color: #8d918b; font-size: .82em; }
+  .pied a { color: var(--marine); }
+</style>
+</head>
+<body>
+
+<div class="outils">
+  <div class="dedans">
+    <a class="retour" href="../index.html">← Toutes tes ressources</a>
+    <button id="ecouter" aria-label="Écouter l'article">▶ Écouter</button>
+    <button id="stopper" aria-label="Arrêter la lecture" hidden>■</button>
+    <select id="vitesse" aria-label="Vitesse de lecture" hidden>
+      <option value="0.5">0,5×</option>
+      <option value="0.75">0,75×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.25">1,25×</option>
+      <option value="1.5">1,5×</option>
+      <option value="2">2×</option>
+      <option value="2.5">2,5×</option>
+    </select>
+    <button id="moins" aria-label="Réduire le texte">A−</button>
+    <span class="zoom" id="niveau">100%</span>
+    <button id="plus" aria-label="Grossir le texte">A+</button>
+    <a class="pdf" href="../pdf/Transitions et temps morts.pdf" target="_blank" rel="noopener">PDF</a>
+    <button id="partager" aria-label="Envoyer ce document" title="Envoyer par mail ou WhatsApp">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle>
+        <circle cx="18" cy="19" r="3"></circle>
+        <line x1="8.6" y1="10.5" x2="15.4" y2="6.5"></line>
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+      </svg>
+    </button>
+  </div>
+  <div class="piste" id="piste" hidden>
+    <div class="reperes" id="reperes"></div>
+    <input type="range" id="curseur" min="0" max="1000" value="0" step="1"
+           aria-label="Position dans la lecture">
+    <span class="minutage" id="minutage">0 %</span>
+  </div>
+</div>
+
+<article>
+  <h1>Transitions et temps morts</h1>
+  <p class="chapeau">Transitions et temps morts : là où une classe se perd, sans que personne ne fasse rien de grave. Une classe dérape rarement pendant le cours lui-même. Elle dérape entre deux choses : quand on change d&#x27;activité, quand on distribue, quand on range, quand certains ont fini et pas les autres. Ces moments-là ne se gèrent pas à l&#x27;autorité, ils se préparent. Ce kit donne un protocole pour chacun d&#x27;eux.</p>
+  <h2>Les moments où une classe décroche</h2>
+<p>Repérez-les, ils reviennent tous les jours :</p>
+<ul><li>le passage d&#x27;une activité à une autre</li><li>la distribution ou le ramassage de feuilles</li><li>le retour au calme après un temps bruyant (groupes, TP, oral)</li><li>le déplacement vers une autre salle</li><li>les dernières minutes avant la sonnerie</li><li>les élèves qui ont fini avant les autres</li></ul>
+<p>Et certains créneaux cumulent tout : juste après la récréation, à 16 h, la veille des vacances. Ce ne sont pas des classes plus difficiles, ce sont des transitions plus dures.</p>
+<p><strong>Le principe commun :</strong> une transition réussie est annoncée, chronométrée et déjà prête. Le silence que vous cherchez, vous l&#x27;avez perdu 30 secondes avant, en cherchant vos photocopies.</p>
+<h2>Passer d&#x27;une activité à une autre</h2>
+<p>L&#x27;erreur classique : annoncer le changement au moment où il se produit. La classe s&#x27;arrête, discute, et il faut 4 minutes pour relancer.</p>
+<p><strong>Le protocole en 3 temps :</strong></p>
+<ol><li>Prévenir 2 minutes avant : <span class="dit">« Dans deux minutes, on arrête l&#x27;exercice 3 et on passe à la correction. Terminez la phrase en cours. »</span></li><li>Signaler avec votre signal habituel, le même que pour le silence.</li><li>Enchaîner immédiatement : la consigne suivante est déjà écrite au tableau, aucun blanc.</li></ol>
+<p><strong>Les phrases qui marchent :</strong></p>
+<ul><li><span class="dit">« Posez vos stylos et regardez-moi. »</span></li><li><span class="dit">« Vous avez 30 secondes pour finir votre phrase, puis on passe à la suite. »</span></li><li><span class="dit">« On ferme le cahier d&#x27;exercices, on ouvre le cours page 42. Je vous laisse 20 secondes. »</span></li></ul>
+<p>Ce qui tue une transition : vous, dos à la classe, en train de chercher le bon document. Préparez le tableau et vos supports avant le cours.</p>
+<h2>Distribuer et ramasser sans perdre 10 minutes</h2>
+<p>Distribuer une feuille à 30 élèves peut prendre 20 secondes ou 5 minutes. C&#x27;est une question d&#x27;organisation, pas de discipline.</p>
+<p><strong>Distribuer :</strong></p>
+<ul><li>comptez les paquets par rangée avant le cours</li><li>donnez les paquets au premier de chaque rangée, qui fait passer derrière</li><li>donnez la consigne pendant que ça circule, pas après : <span class="dit">« Pendant que ça passe, écrivez votre nom en haut à droite. »</span></li><li>ne distribuez jamais en marchant dans les rangs élève par élève</li></ul>
+<p><strong>Ramasser :</strong></p>
+<ul><li>sens unique et annoncé, <span class="dit">« Du fond vers l&#x27;avant, chaque rangée. »</span></li><li>un élève responsable par rangée, désigné en début d&#x27;année</li><li>exigez le paquet dans le bon sens, ça vous économise un tri le soir</li></ul>
+<p><strong>La consigne anti-flottement :</strong> dites toujours ce qu&#x27;on fait une fois la feuille reçue. Un élève qui a une feuille et aucune instruction parle à son voisin, c&#x27;est mécanique, ce n&#x27;est pas de la provocation.</p>
+<h2>Le retour au calme après un temps bruyant</h2>
+<p>Après un travail de groupe, un TP ou un oral, la classe est chaude. Lui demander le silence immédiat sans étape intermédiaire ne fonctionne pas : vous obtenez une chute brutale suivie d&#x27;une remontée.</p>
+<p><strong>Le protocole en escalier :</strong></p>
+<ol><li>Annoncez la fin avant qu&#x27;elle arrive : <span class="dit">« Il vous reste 3 minutes. »</span></li><li>Étape intermédiaire, une tâche calme et individuelle : <span class="dit">« Chacun range son matériel et note la conclusion sur son cahier. »</span> Le passage par une tâche silencieuse fait redescendre le volume tout seul.</li><li>Signal de silence habituel.</li><li>Relancez immédiatement sur quelque chose de collectif : la mise en commun, une question.</li></ol>
+<p><strong>Les phrases qui marchent :</strong></p>
+<ul><li><span class="dit">« Dernière minute. »</span></li><li><span class="dit">« On termine, on range, on s&#x27;assoit. Sans parler. »</span></li><li><span class="dit">« Groupe 3, vous êtes prêts. Merci. »</span></li></ul>
+<p>Nommer ceux qui sont déjà calmes est plus efficace que nommer les autres.</p>
+<h2>Lancer et arrêter un travail de groupe</h2>
+<p><strong>La règle non négociable :</strong> les consignes sont données AVANT de former les groupes. Une fois les élèves déplacés, plus personne ne vous écoute.</p>
+<p><strong>Le lancement, dans cet ordre :</strong></p>
+<ol><li>Consigne complète, écrite au tableau, avec la durée et ce qu&#x27;il faut rendre.</li><li>Vérifiez la compréhension : <span class="dit">« [Prénom], tu répètes ce qu&#x27;on doit produire ? »</span></li><li>Composition des groupes annoncée par vous, pas au choix libre, sauf si vous l&#x27;assumez.</li><li>Déplacement, avec une durée : <span class="dit">« Vous avez 30 secondes pour être installés. »</span></li></ol>
+<p><strong>Pendant :</strong></p>
+<ul><li>circulez en continu, ne restez pas à votre bureau</li><li>un chrono visible au tableau ou vidéoprojeté</li><li>deux annonces de temps, à la moitié et à 3 minutes de la fin</li></ul>
+<p><strong>L&#x27;arrêt :</strong> reprenez le protocole du retour au calme. Ne demandez jamais de rendre le travail et de se rasseoir en même temps.</p>
+<h2>Les déplacements : labo, gymnase, salle info, CDI</h2>
+<p>Le couloir n&#x27;est pas un moment neutre. Ce qui s&#x27;y passe entre dans la salle avec les élèves.</p>
+<p><strong>Avant de sortir :</strong></p>
+<ul><li>consigne donnée dans la salle de départ, jamais dans le couloir</li><li>ce qu&#x27;ils emportent, précisé, <span class="dit">« Cahier et trousse uniquement, sacs ici. »</span></li><li>rang formé et calme avant l&#x27;ouverture de la porte, <span class="dit">« On sort quand c&#x27;est silencieux. »</span></li></ul>
+<p><strong>Pendant :</strong></p>
+<ul><li>vous en tête ou en serre-file, jamais au milieu</li><li>comptez au départ et à l&#x27;arrivée</li></ul>
+<p><strong>En arrivant :</strong></p>
+<ul><li>entrée par petits groupes, pas tous d&#x27;un coup dans une salle de TP</li><li>places attribuées à l&#x27;avance pour le labo et la salle info, ça supprime la mêlée et vous savez qui a cassé quoi</li><li>consigne de sécurité rappelée avant l&#x27;accès au matériel, pas après</li></ul>
+<h2>La fin de cours et la sortie</h2>
+<p>Les 5 dernières minutes sont le moment le plus perdu de l&#x27;heure, et le plus utile pour ce qui reste en mémoire.</p>
+<p><strong>Ne laissez pas ranger avant la fin.</strong> Dès qu&#x27;un élève ferme son sac, la classe entière décroche. Une phrase suffit : <span class="dit">« On ne range pas, il nous reste 5 minutes de travail. »</span></p>
+<p><strong>Le rituel de sortie, dans cet ordre :</strong></p>
+<ol><li>Bilan express, 2 minutes : <span class="dit">« Qu&#x27;est-ce qu&#x27;on a appris aujourd&#x27;hui ? Trois choses. »</span> Faites-le dire par les élèves, pas par vous, c&#x27;est une révision et pas un résumé.</li><li>Travail à faire, dicté et vérifié dans l&#x27;agenda.</li><li>Rangement, à votre signal.</li><li>Sortie, rangée par rangée, sur votre autorisation.</li></ol>
+<p><strong>La phrase qui pose tout :</strong> <span class="dit">« C&#x27;est moi qui vous libère, pas la sonnerie. »</span> Dite une fois en début d&#x27;année, tenue toute l&#x27;année.</p>
+<h2>L&#x27;élève qui a fini avant les autres</h2>
+<p>Un élève rapide et désœuvré devient un élève bruyant. Ce n&#x27;est pas un problème de comportement, c&#x27;est un trou dans votre organisation.</p>
+<p>Ayez toujours une suite prévue, annoncée dès le lancement de l&#x27;exercice : <span class="dit">« Quand vous avez fini l&#x27;exercice 4, vous enchaînez sur le 5. Si le 5 est fait, vous relisez et vous préparez une question à poser. »</span></p>
+<p><strong>Les suites qui fonctionnent :</strong></p>
+<ul><li>un exercice supplémentaire, prévu et annoncé dès le départ</li><li>se tester sur le cours, cahier fermé, écrire tout ce dont on se souvient</li><li>préparer une question sur ce qui n&#x27;est pas compris</li><li>aider un camarade, à condition d&#x27;encadrer, <span class="dit">« Tu expliques, tu ne donnes pas la réponse. »</span></li></ul>
+<p><strong>À éviter :</strong> <span class="dit">« Tu attends les autres. »</span> C&#x27;est une invitation au bavardage, et c&#x27;est une punition pour celui qui travaille vite.</p>
+<h2>Les 6 réflexes qui suppriment les temps morts</h2>
+<ol><li>Annoncez chaque changement 2 minutes avant.</li><li>La consigne suivante est déjà au tableau quand la précédente se termine.</li><li>Un chrono visible dès qu&#x27;une tâche dure plus de 5 minutes.</li><li>Jamais de temps sans instruction, un élève sans tâche parle.</li><li>Passez toujours par une tâche calme avant d&#x27;exiger le silence.</li><li>La fin de cours vous appartient, pas à la sonnerie.</li></ol>
+<p>Une transition ratée ne se rattrape pas à l&#x27;autorité. Elle se prépare la veille, en même temps que le cours.</p>
+  <p class="pied">Ressource offerte avec ton agenda · <a href="https://la-trousse.fr">la-trousse.fr</a></p>
+</article>
+
+<script>
+(function () {
+  var TAILLES = [15, 16, 17, 18, 20, 22, 25, 28];
+  var i = parseInt(localStorage.getItem('lt-taille'), 10);
+  if (isNaN(i) || i < 0 || i >= TAILLES.length) i = 3;
+
+  function appliquer() {
+    document.documentElement.style.setProperty('--taille', TAILLES[i] + 'px');
+    document.getElementById('niveau').textContent =
+      Math.round(TAILLES[i] / TAILLES[3] * 100) + '%';
+    localStorage.setItem('lt-taille', i);
+    document.getElementById('moins').disabled = (i === 0);
+    document.getElementById('plus').disabled = (i === TAILLES.length - 1);
+  }
+  document.getElementById('plus').addEventListener('click', function () {
+    if (i < TAILLES.length - 1) { i++; appliquer(); }
+  });
+  document.getElementById('moins').addEventListener('click', function () {
+    if (i > 0) { i--; appliquer(); }
+  });
+  appliquer();
+
+  // ── Lecture à voix haute ──────────────────────────────────────────────
+  // On utilise la synthèse vocale du navigateur : rien à héberger, et le texte
+  // lu suit l'article s'il change. Chrome coupe une longue lecture au bout de
+  // ~15 s : on découpe donc en blocs et on les enchaîne un par un.
+  var bouton = document.getElementById('ecouter');
+  var synth = window.speechSynthesis;
+
+  var selVitesse = document.getElementById('vitesse');
+
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    bouton.hidden = true;                      // navigateur sans synthèse vocale
+    selVitesse.hidden = true;
+  } else {
+    selVitesse.hidden = false;
+    var vitesse = parseFloat(localStorage.getItem('lt-vitesse')) || 1;
+    selVitesse.value = String(vitesse);
+    var blocs = [].slice.call(document.querySelectorAll('article h1, article h2, article p, article li'))
+                  .filter(function (e) { return e.textContent.trim().length > 1
+                                            && !e.classList.contains('pied'); });
+    var i = 0, enCours = false;
+
+    // Chaque paragraphe occupe une part de la piste proportionnelle à sa
+    // longueur : sauter au milieu de la barre tombe au milieu du texte, pas au
+    // milieu du NOMBRE de blocs (ils sont très inégaux).
+    var piste = document.getElementById('piste');
+    var curseur = document.getElementById('curseur');
+    var minutage = document.getElementById('minutage');
+    var zoneReperes = document.getElementById('reperes');
+    var debuts = [], totalCar = 0;
+    blocs.forEach(function (el) {
+      debuts.push(totalCar);
+      totalCar += el.textContent.length;
+    });
+
+    function poserReperes() {
+      zoneReperes.innerHTML = debuts.map(function (d) {
+        return '<i style="left:' + (d / totalCar * 100).toFixed(2) + '%"></i>';
+      }).join('');
+    }
+
+    // Débit d'une voix française à vitesse normale : environ 160 mots par
+    // minute, soit ~950 caractères. La durée annoncée suit donc la vitesse
+    // choisie — à 2×, l'article prend deux fois moins de temps.
+    var CAR_PAR_MIN = 950;
+
+    function mmss(minutes) {
+      var t = Math.max(0, Math.round(minutes * 60));
+      var m = Math.floor(t / 60), sec = t % 60;
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    function majPiste() {
+      var avance = (debuts[i] || 0) + (reprisePos || 0);
+      var part = totalCar ? Math.min(1, avance / totalCar) : 0;
+      curseur.value = Math.round(part * 1000);
+      curseur.style.setProperty('--avance', (part * 100).toFixed(1) + '%');
+      var total = totalCar / (CAR_PAR_MIN * vitesse);
+      minutage.textContent = mmss(part * total) + ' / ' + mmss(total);
+      var tics = zoneReperes.children;
+      for (var k = 0; k < tics.length; k++) tics[k].classList.toggle('passe', k <= i);
+    }
+
+    // Sauter : on cherche le paragraphe qui contient la position visée.
+    function allerA(part) {
+      var vise = part * totalCar;
+      var k = 0;
+      while (k + 1 < debuts.length && debuts[k + 1] <= vise) k++;
+      i = k;
+      var brut = Math.max(0, Math.round(vise - debuts[k]));
+      // on ne coupe pas un mot en deux : on recule au début du mot visé
+      var txt = blocs[k].textContent;
+      while (brut > 0 && brut < txt.length && !/\s/.test(txt[brut - 1])) brut--;
+      reprisePos = brut;
+      majPiste();
+      if (enCours && !enPause) {
+        synth.cancel();
+        setTimeout(function () { if (enCours && !enPause) direBloc(); }, 140);
+      } else {
+        blocs.forEach(function (b) { b.classList.remove('lu'); });
+        eteindre();
+        blocs[i].classList.add('lu');
+        blocs[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    curseur.addEventListener('input', function () {
+      var part = curseur.value / 1000;
+      curseur.style.setProperty('--avance', (part * 100).toFixed(1) + '%');
+      var total = totalCar / (CAR_PAR_MIN * vitesse);
+      minutage.textContent = mmss(part * total) + ' / ' + mmss(total);
+    });
+    curseur.addEventListener('change', function () { allerA(curseur.value / 1000); });
+
+    var voixPrete = null;
+    function voixFr() {
+      if (voixPrete) return voixPrete;
+      var v = synth.getVoices() || [];
+      voixPrete = v.filter(function (x) { return /^fr(-|$)/i.test(x.lang); })[0] || null;
+      return voixPrete;
+    }
+    // Sur mobile, la liste des voix arrive après coup : on attend, sans bloquer.
+    function quandVoixPretes(suite) {
+      if ((synth.getVoices() || []).length) return suite();
+      var essais = 0;
+      var t = setInterval(function () {
+        if ((synth.getVoices() || []).length || ++essais > 20) { clearInterval(t); suite(); }
+      }, 100);
+    }
+
+    // Chaque mot est enveloppé dans un <span> une fois pour toutes, et on note
+    // sa position de départ dans le texte du bloc. L'évènement `boundary` de la
+    // synthèse donne l'index du caractère prononcé : on éclaire le span
+    // correspondant. Surligner le paragraphe entier, lui, ne suit pas la voix.
+    function decouper(el) {
+      if (el.dataset.decoupe) return;
+      var brut = el.textContent;
+      var frag = document.createDocumentFragment();
+      var re = /\S+/g, pos = 0, m;
+      while ((m = re.exec(brut))) {
+        if (m.index > pos) frag.appendChild(document.createTextNode(brut.slice(pos, m.index)));
+        var sp = document.createElement('span');
+        sp.textContent = m[0];
+        sp.dataset.i = m.index;                 // index dans le texte du bloc
+        frag.appendChild(sp);
+        pos = m.index + m[0].length;
+      }
+      if (pos < brut.length) frag.appendChild(document.createTextNode(brut.slice(pos)));
+      el.textContent = '';
+      el.appendChild(frag);
+      el.dataset.decoupe = '1';
+    }
+
+    function eteindre() {
+      var m = document.querySelector('.mot');
+      if (m) m.classList.remove('mot');
+    }
+
+    function direBloc() {
+      if (i >= blocs.length) return arreter();
+      var el = blocs[i];
+      blocs.forEach(function (b) { b.classList.remove('lu'); });
+      eteindre();
+      el.classList.add('lu');
+      decouper(el);
+      var mots = [].slice.call(el.querySelectorAll('span[data-i]'));
+      majPiste();
+
+      var haut = el.getBoundingClientRect().top;
+      if (haut < 70 || haut > window.innerHeight - 60) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+
+      // À la reprise, on repart du mot où on s'était arrêté, pas du début.
+      var complet = el.textContent;
+      var depart = (reprisePos > 0 && reprisePos < complet.length) ? reprisePos : 0;
+      var u = new SpeechSynthesisUtterance(complet.slice(depart));
+      u.lang = 'fr-FR';
+      var v = voixFr(); if (v) u.voice = v;
+      u.rate = vitesse; u.pitch = 1;
+
+      // Le mot prononcé, et lui seul.
+      u.onboundary = function (ev) {
+        if (!enCours || enPause || ev.name === 'sentence') return;
+        aRecuBoundary = true;
+        var idx = ev.charIndex + depart;   // l'index est relatif au texte envoyé
+        reprisePos = idx;                  // mémorisé pour une éventuelle reprise
+        majPiste();
+        var choisi = null;
+        for (var k = 0; k < mots.length; k++) {
+          if (+mots[k].dataset.i <= idx) choisi = mots[k]; else break;
+        }
+        if (choisi) {
+          eteindre();
+          choisi.classList.add('mot');
+          var r = choisi.getBoundingClientRect();
+          if (r.top < 70 || r.bottom > window.innerHeight - 40) {
+            choisi.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }
+      };
+
+      // Certains moteurs (iOS surtout) n'émettent jamais `boundary` : sans ce
+      // repli, aucun mot ne s'allumerait. Le bloc reste alors surligné seul.
+      var aRecuBoundary = false;
+      var vigie = setTimeout(function () {
+        if (!aRecuBoundary && enCours) el.classList.add('lu');
+      }, 900);
+      u.onstart = function () { clearTimeout(vigie); };
+
+      u.onend = function () {
+        clearTimeout(vigie); eteindre();
+        if (enCours && !enPause) { i++; reprisePos = 0; direBloc(); }
+      };
+      u.onerror = function () { eteindre(); if (enCours && !enPause) { i++; reprisePos = 0; direBloc(); } };
+      synth.speak(u);
+    }
+
+    var enPause = false;
+    var reprisePos = 0;      // où reprendre dans le bloc courant
+
+    // 🔴 `speechSynthesis.pause()` / `resume()` sont cassés sur Chrome Android :
+    // pause() rend la main sans rien suspendre, ou resume() ne repart jamais.
+    // On ne les utilise donc PAS. On coupe, on retient la position atteinte, et
+    // la reprise relit le bloc à partir de là. Ça marche sur tous les moteurs.
+    function pause() {
+      enPause = true;
+      synth.cancel();
+      bouton.textContent = '▶ Reprendre';
+      bouton.classList.remove('actif');
+    }
+
+    function reprendre() {
+      enPause = false;
+      bouton.textContent = '⏸ Pause';
+      bouton.classList.add('actif');
+      // cancel() puis speak() immédiat : Android avale le premier. On respire.
+      setTimeout(function () { if (enCours && !enPause) direBloc(); }, 140);
+    }
+
+    function arreter() {
+      enCours = false;
+      enPause = false;
+      document.getElementById('stopper').hidden = true;
+      synth.cancel();
+      blocs.forEach(function (b) { b.classList.remove('lu'); });
+      eteindre();
+      bouton.classList.remove('actif');
+      bouton.textContent = '▶ Écouter';
+      i = 0; reprisePos = 0;
+    }
+
+    document.getElementById('stopper').addEventListener('click', arreter);
+
+    bouton.addEventListener('click', function () {
+      if (enCours && enPause) return reprendre();
+      if (enCours) return pause();
+      enCours = true;
+      document.getElementById('stopper').hidden = false;
+      piste.hidden = false;
+      poserReperes();
+      majPiste();
+      bouton.classList.add('actif');
+      bouton.textContent = '⏸ Pause';
+      synth.cancel();
+      // 🔴 Ne pas enchaîner cancel() et speak() : Chrome, surtout sur Android,
+      // avale le tout premier bloc. Un tour de boucle suffit à l'éviter.
+      // On attend aussi que les voix soient chargées, sinon la 1re lecture part
+      // sans voix française et l'évènement `boundary` ne se déclenche pas —
+      // c'est ce qui désynchronisait le surlignage au premier essai.
+      quandVoixPretes(function () {
+        setTimeout(function () { if (enCours) direBloc(); }, 120);
+      });
+    });
+
+    // Changer la vitesse pendant la lecture : on reprend le bloc en cours au
+    // nouveau débit, sinon il faudrait attendre la fin du paragraphe.
+    selVitesse.addEventListener('change', function () {
+      vitesse = parseFloat(selVitesse.value) || 1;
+      localStorage.setItem('lt-vitesse', vitesse);
+      majPiste();                                   // la durée annoncée suit la vitesse
+      if (enCours && !enPause) {
+        synth.cancel();
+        setTimeout(function () { if (enCours && !enPause) direBloc(); }, 140);
+      }
+    });
+
+    // Les voix arrivent parfois après le chargement de la page.
+    if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = voixFr;
+    // Quitter la page ne doit pas laisser une voix continuer.
+    window.addEventListener('pagehide', arreter);
+  }
+
+  // ── Envoyer le document ───────────────────────────────────────────────
+  // Sur téléphone, le partage natif ouvre la liste des applis (WhatsApp, Mail…).
+  // Sur ordinateur il n'existe presque jamais : on propose alors un petit menu.
+  (function () {
+    var bp = document.getElementById('partager');
+    if (!bp) return;
+    var lienPdf = document.querySelector('.outils a.pdf').href;
+    var titre = document.querySelector('h1').textContent.trim();
+    var texte = titre + ' — une ressource La Trousse';
+    var menu = null;
+
+    function fermerMenu() {
+      if (menu) { menu.remove(); menu = null; document.removeEventListener('click', dehors); }
+    }
+    function dehors(e) { if (menu && !menu.contains(e.target) && e.target !== bp) fermerMenu(); }
+
+    function menuDeSecours() {
+      if (menu) return fermerMenu();
+      menu = document.createElement('div');
+      menu.className = 'menu-partage';
+      menu.innerHTML =
+        '<a href="https://wa.me/?text=' + encodeURIComponent(texte + ' : ' + lienPdf) + '"'
+        + ' target="_blank" rel="noopener">Envoyer sur WhatsApp</a>'
+        + '<a href="mailto:?subject=' + encodeURIComponent(titre)
+        + '&body=' + encodeURIComponent(texte) + '%0A%0A' + encodeURIComponent(lienPdf)
+        + '">Envoyer par mail</a>'
+        + '<button type="button" id="copier-lien">Copier le lien</button>';
+      document.querySelector('.outils').appendChild(menu);
+      menu.querySelector('#copier-lien').addEventListener('click', function () {
+        var b = this;
+        (navigator.clipboard
+          ? navigator.clipboard.writeText(lienPdf)
+          : Promise.reject()
+        ).then(function () { b.textContent = 'Lien copié'; })
+         .catch(function () { b.textContent = lienPdf; });
+      });
+      setTimeout(function () { document.addEventListener('click', dehors); }, 0);
+    }
+
+    bp.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: titre, text: texte, url: lienPdf })
+          .catch(function () {});          // annulé par l'utilisateur : rien à signaler
+      } else {
+        menuDeSecours();
+      }
+    });
+  })();
+
+  // conserver ?a=svt en repartant vers l'accueil
+  var p = location.search;
+  if (p) document.querySelector('.retour').href = '../index.html' + p;
+})();
+</script>
+</body>
+</html>

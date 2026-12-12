@@ -395,8 +395,7 @@ body{margin:0;padding:0;background:#fff;}
     </div>
     La Trousse · Agendas pour enseignants · <a href="https://la-trousse.fr">la-trousse.fr</a><br>
     Imprimé à la demande (pas de gâchis) et distribué via Amazon &amp; Bookmundo.<br>
-    <a href="/mentions-legales">Mentions légales</a> ·
-    <a href="/confidentialite">Confidentialité</a>
+<a href="/confidentialite">Confidentialité</a>
   </div>
 
 </div>
@@ -588,13 +587,10 @@ body{margin:0;padding:0;background:#fff;}
 
   #lt-contact-button img {
     display: block !important;
-
-    width: 54px !important;
-    height: 54px !important;
-
-    max-width: 54px !important;
-    max-height: 54px !important;
-
+    width: 38px !important;
+    height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
     object-fit: contain !important;
   }
 
@@ -1033,12 +1029,11 @@ body{margin:0;padding:0;background:#fff;}
     }
 
     #lt-contact-button img {
-      width: 48px !important;
-      height: 48px !important;
-
-      max-width: 48px !important;
-      max-height: 48px !important;
-    }
+    width: 34px !important;
+    height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
 
     #lt-contact-badge {
       width: 20px !important;
@@ -1275,15 +1270,14 @@ body{margin:0;padding:0;background:#fff;}
      EMAILJS
      ============================================================ -->
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
 
 <script>
   (function () {
     var LT_CONFIG = {
       publicKey: "1JxSuGDrkeYVU0IV-",
       serviceId: "service_l3swpxd",
-      templateId: "template_mlsp1tl",
-      destinationEmail: "contact@la-trousse.fr"
+      templateId: "template_mlsp1tl"
     };
 
     var ltChatIsOpen = false;
@@ -1469,7 +1463,6 @@ body{margin:0;padding:0;background:#fff;}
         reply_to: customerEmail,
         message: customerMessage,
         page_url: window.location.href,
-        to_email: LT_CONFIG.destinationEmail,
         website_name: "La trousse"
       };
 
@@ -1620,9 +1613,9 @@ body{margin:0;padding:0;background:#fff;}
   })();
 </script>
 <footer style="text-align:center;padding:26px 20px 30px;font-family:'Nunito Sans',system-ui,Arial,sans-serif;font-size:13px;color:#94a0bd;background:transparent;">
-  <a href="/mentions-legales" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Mentions légales</a>
   <a href="/confidentialite" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Confidentialité</a>
   <a href="/cdn-cgi/l/email-protection#9cfff3f2e8fdffe8dcf0fdb1e8eef3e9efeff9b2faee" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Contact</a>
 </footer>
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/js/stats.js" defer></script>
+</body>
 </html>

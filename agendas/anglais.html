@@ -72,6 +72,12 @@ body{margin:0;padding:0;}
 .lt-btn:hover{transform:translateY(-2px);background:var(--navy2);box-shadow:0 12px 28px rgba(30,45,90,.26);}
 .lt-btn-ghost{background:transparent;color:var(--navy);border:2px solid var(--line);box-shadow:none;}
 .lt-btn-ghost:hover{background:var(--wash);border-color:var(--navy2);color:var(--navy);box-shadow:none;}
+/* Lien texte « Feuilletez les pages » — c'est ce que cherchent les gens qui ne
+   connaissent pas l'agenda. Volontairement PAS un bouton : un simple lien
+   souligné, à côté des CTA sur ordinateur, sur sa propre ligne sur mobile. */
+.lt-feuilleter{display:inline-flex;align-items:center;gap:7px;color:#3d5fc4;font-weight:700;font-size:1rem;line-height:1.4;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;padding:8px 4px;transition:color .18s;}
+.lt-feuilleter:hover{color:var(--navy-ink);}
+#lt-flipbook{scroll-margin-top:88px;}
 .lt-hero-note{margin-top:18px;font-size:13px;color:var(--muted2);font-weight:600;line-height:1.6;}
 .lt-hero-img{display:flex;align-items:center;justify-content:center;}
 .lt-hero-img img{width:112%;max-width:none;height:auto;max-height:560px;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(30,45,90,.16));transition:transform .45s cubic-bezier(.22,.61,.36,1),filter .45s;}
@@ -99,7 +105,7 @@ body{margin:0;padding:0;}
 .lt-cov-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:48px;}
 .lt-cov{display:block;background:#fff;border-radius:14px;box-shadow:var(--shadow);text-decoration:none;overflow:hidden;border:1px solid var(--line);transition:transform .22s,box-shadow .22s;position:relative;}
 .lt-cov:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);}
-.lt-cov img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;}
+.lt-cov img{width:100%;display:block;aspect-ratio:3/4;object-fit:contain;}
 .lt-soon{cursor:default;}
 .lt-soon img{filter:grayscale(.3);opacity:.72;}
 .lt-soon::after{content:attr(data-soon);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(30,45,90,.74);color:#fff;font-family:'Baloo 2',cursive;font-size:13.5px;font-weight:600;line-height:1.4;padding:10px;opacity:0;transition:opacity .22s;border-radius:inherit;}
@@ -270,6 +276,13 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
   .lt-hero-in{grid-template-columns:1fr;gap:36px;text-align:center;}
   .lt-eyebrow,.lt-hero-sub{margin-left:auto;margin-right:auto;}
   .lt-hero-actions{justify-content:center;}
+  /* Sur mobile la vidéo passe en tête, et les boutons la suivent
+     IMMÉDIATEMENT : « Voir les couvertures » est l'action principale, il ne
+     doit pas être enterré sous le titre et le paragraphe. */
+  .lt-hero-in > div:not(.lt-hero-img){display:flex;flex-direction:column;}
+  .lt-hero-actions{order:-1;margin-top:0;margin-bottom:26px;}
+  .lt-feuilleter{flex-basis:100%;justify-content:center;padding-top:2px;}
+  #lt-flipbook{scroll-margin-top:72px;}
   .lt-hero-img{order:-1;}
   .lt-hero-img img{width:100%;max-height:400px;}
   .lt-cov-grid{grid-template-columns:repeat(4,1fr);}
@@ -281,8 +294,9 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
 @media(max-width:640px){
   .lt-nav-cta{display:none;}
   .lt-bar-in{padding:10px 16px;gap:14px;}
-  .lt-logo{overflow:hidden;height:32px;align-items:flex-start;}
-  .lt-logo-img{height:52px;}
+  /* Le logo n'est plus rogné : la boîte de 32 px coupait le mot « La trousse »
+     sous la trousse. On le montre en entier, simplement plus petit. */
+  .lt-logo-img{height:38px;}
   .lt-hero{padding:52px 18px 20px;}
   .lt-stats-in{grid-template-columns:repeat(2,1fr);}
   .lt-stat:nth-child(2)::after{display:none;}
@@ -293,6 +307,31 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
   .lt-specs{grid-template-columns:1fr;}
   .lt-book-l,.lt-book-r{padding:30px 24px;}
 }
+
+/* Vidéo en tête : 16/9 sur ordinateur, Short 9/16 sur mobile. */
+.lt-yt{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;
+  background:#16213f;box-shadow:0 14px 40px rgba(30,45,90,.18);}
+.lt-yt.lt-yt--court{aspect-ratio:9/16;max-width:330px;margin:0 auto;}
+.lt-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}
+/* Bouton son : la lecture automatique est forcément muette (les navigateurs
+   bloquent l'autoplay sonore), il faut donc une sortie évidente en un clic. */
+.lt-yt-affiche{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#1e2d5a,#16213f);}
+.lt-yt-affiche img{max-height:82%;max-width:62%;object-fit:contain;
+  filter:drop-shadow(0 16px 30px rgba(0,0,0,.45));}
+.lt-yt--joue .lt-yt-affiche{display:none;}
+.lt-yt-son{position:absolute;right:12px;bottom:12px;z-index:2;
+  width:46px;height:46px;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(0,0,0,.62);color:#fff;font-size:19px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);transition:background .18s,transform .18s;}
+.lt-yt-son:hover{background:#e23b2e;transform:scale(1.07);}
+.lt-yt-son::before{content:'🔇';}
+.lt-yt--sonne .lt-yt-son::before{content:'🔊';}
+.lt-yt-note{position:absolute;right:66px;bottom:20px;z-index:2;
+  background:rgba(0,0,0,.62);color:#fff;border-radius:999px;padding:6px 12px;
+  font-size:12px;font-weight:700;pointer-events:none;transition:opacity .3s;}
+.lt-yt--sonne .lt-yt-note{opacity:0;}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.la-trousse.fr/agendas/anglais">
@@ -340,11 +379,12 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
         <div class="lt-hero-actions">
           <a class="lt-btn" href="https://www.amazon.fr/dp/B0H8FL21PL?binding=paperback&ref=dbs_dp_rwt_sb_pc_tpbk" target="_blank" rel="noopener">Commander sur Amazon →</a>
           <a class="lt-btn lt-btn-ghost" href="#lt-couvertures">Voir les couvertures</a>
+          <a class="lt-feuilleter" href="#lt-flipbook">Feuilletez les pages</a>
         </div>
         <p class="lt-hero-note">Format A4 · 9 couvertures · 11,99 €<br></p>
       </div>
       <div class="lt-hero-img">
-        <img src="/img/vue-panarama-agendas-anglais-sans-fond-v2.png" alt="Les couvertures de l'Agenda La Trousse Anglais" loading="eager" fetchpriority="high" decoding="async">
+        <div class="lt-yt" data-long="40o0KMiy1eY" data-short="" data-titre="Agenda La Trousse — Prof de Anglais"><div class="lt-yt-affiche"><img src="/img/agenda-anglais-1.png" alt="" loading="eager" fetchpriority="high" decoding="async"></div><span class="lt-yt-note">Activer le son</span><button class="lt-yt-son" type="button" aria-label="Activer le son" aria-pressed="false"></button></div>
       </div>
     </div>
   </section>
@@ -368,16 +408,16 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
         <p class="lt-lead">Le contenu intérieur est identique pour toutes. Cliquez sur celle qui vous plaît pour accéder à sa page Amazon. Les modèles grisés ne sont <strong>pas encore en vente</strong> ; les autres sont cliquables.</p>
       </div>
       <div class="lt-cov-grid" aria-label="Les couvertures disponibles">
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H8757RWS" target="_blank" rel="noopener"><img src="/img/agenda-anglais-1.png" alt="Agenda La Trousse Anglais couverture 1" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95QXH5T" target="_blank" rel="noopener"><img src="/img/agenda-anglais-2.png" alt="Agenda La Trousse Anglais couverture 2" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95BZ11T" target="_blank" rel="noopener"><img src="/img/agenda-anglais-3.png" alt="Agenda La Trousse Anglais couverture 3" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95GMFNN" target="_blank" rel="noopener"><img src="/img/agenda-anglais-4.png" alt="Agenda La Trousse Anglais couverture 4" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H9H51LC1" target="_blank" rel="noopener"><img src="/img/agenda-anglais-5.png" alt="Agenda La Trousse Anglais couverture 5" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H9LPTY49" target="_blank" rel="noopener"><img src="/img/agenda-anglais-6.png" alt="Agenda La Trousse Anglais couverture 6" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0HCT7QKTV" target="_blank" rel="noopener"><img src="/img/agenda-anglais-7.png" alt="Agenda La Trousse Anglais couverture 7" loading="lazy" decoding="async"></a>
-          <a class="lt-cov" href="https://www.amazon.fr/dp/B0HCSSWJLN" target="_blank" rel="noopener"><img src="/img/agenda-anglais-8.png" alt="Agenda La Trousse Anglais couverture 8" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H8757RWS" target="_blank" rel="noopener"><img src="/img/agenda-anglais-1.png" alt="Agenda La Trousse Anglais couverture 1 — Let's learn English!" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95QXH5T" target="_blank" rel="noopener"><img src="/img/agenda-anglais-2.png" alt="Agenda La Trousse Anglais couverture 2 — Sherlock Holmes" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95BZ11T" target="_blank" rel="noopener"><img src="/img/agenda-anglais-3.png" alt="Agenda La Trousse Anglais couverture 3 — Edgar Allan Poe" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H95GMFNN" target="_blank" rel="noopener"><img src="/img/agenda-anglais-4.png" alt="Agenda La Trousse Anglais couverture 4 — New York" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H9H51LC1" target="_blank" rel="noopener"><img src="/img/agenda-anglais-5.png" alt="Agenda La Trousse Anglais couverture 5 — Shakespeare" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0H9LPTY49" target="_blank" rel="noopener"><img src="/img/agenda-anglais-6.png" alt="Agenda La Trousse Anglais couverture 6 — Alice bleue" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0HCT7QKTV" target="_blank" rel="noopener"><img src="/img/agenda-anglais-7.png" alt="Agenda La Trousse Anglais couverture 7 — Alice et le Lapin blanc" loading="lazy" decoding="async"></a>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0HCSSWJLN" target="_blank" rel="noopener"><img src="/img/agenda-anglais-8.png" alt="Agenda La Trousse Anglais couverture 8 — Route 66" loading="lazy" decoding="async"></a>
       
-          <div class="lt-cov lt-cov-nyd" data-soon="Non disponible, réservez-le en cliquant ici" data-num="9"><img src="/img/agenda-anglais-9.png" alt="Agenda La Trousse Anglais couverture 9" loading="lazy" decoding="async"></div>
+          <a class="lt-cov" href="https://www.amazon.fr/dp/B0HGLCMR6X" target="_blank" rel="noopener"><img src="/img/agenda-anglais-9.png" alt="Agenda La Trousse Anglais couverture 9" loading="lazy" decoding="async"></a>
       </div>
       <p class="lt-cov-note">Passez la souris sur une couverture pour la voir en grand.</p>
 
@@ -406,7 +446,7 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
         <div class="lt-wl-in">
           <div>
             <h3 class="lt-wl-h">Prévenez-moi dès qu'elle est en ligne</h3>
-            <p class="lt-wl-p">La couverture grisée ci-dessus arrive <strong>courant août</strong>. Cliquez dessus : vous recevrez un message le jour où elle sera disponible.</p>
+            <p class="lt-wl-p">La couverture grisée ci-dessus arrive <strong>dans les tout prochains jours</strong>. Cliquez dessus : vous recevrez un message le jour où elle sera disponible.</p>
           </div>
           <div class="lt-wl-cta">
             <button type="button" class="lt-wl-btn" data-wl-open>Prévenez-moi</button>
@@ -437,38 +477,15 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
     <a href="/avis/anglais" style="display:inline-block;background:var(--navy);color:#fff;font-family:inherit;font-weight:700;font-size:14px;padding:10px 24px;border-radius:10px;text-decoration:none;">⭐ Laisser un avis</a>
   </div>
 
-  <!-- VIDEO GÉNÉRAL -->
-  <section class="lt-sec lt-wash" id="lt-video-general">
-    <div class="lt-inner">
-      <div class="lt-head">
-        <div class="lt-eyebrow lt-eyebrow-c">Aperçu</div>
-        <h2 class="lt-h2">Découvrez les agendas La Trousse en vidéo</h2>
-        <p class="lt-lead">Une présentation générale de la gamme d'agendas La Trousse pour enseignants. L'agenda est imprimé en noir et blanc — les couleurs visibles dans la vidéo sont indicatives.</p>
-      </div>
-      <div class="lt-video lt-video-desktop">
-        <div class="lt-video-frame">
-          <iframe src="https://www.youtube.com/embed/P3Dy4lEo-yI?rel=0" title="Présentation des agendas La Trousse pour enseignants" loading="lazy" decoding="async" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-      </div>
-      <div class="lt-video lt-video-mobile">
-        <div class="lt-video-frame lt-video-frame--short">
-          <iframe src="https://www.youtube.com/embed/Wuw2Y-_10-M?rel=0" title="Présentation des agendas La Trousse pour enseignants" loading="lazy" decoding="async" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- FLIPBOOK -->
   <section class="lt-sec lt-wash" id="lt-flipbook">
     <div class="lt-inner">
       <div class="lt-head">
         <div class="lt-eyebrow lt-eyebrow-c">Feuilletez l'agenda</div>
         <h2 class="lt-h2">Découvrez l'intérieur page par page</h2>
-        <p class="lt-lead">Parcourez un extrait des pages intérieures avant de commander — ce n'est pas le livre complet. Cliquez sur les flèches ou faites glisser pour tourner les pages.</p>
+        <p class="lt-lead">Parcourez un extrait des pages intérieures avant de commander — ce n'est pas le livre complet. Cliquez sur les flèches ou faites glisser pour tourner les pages. L'agenda imprimé est en <b>noir et blanc</b> ; les pages bonus supplémentaires, en ligne, sont <b>en couleur</b>.</p>
       </div>
-      <div style="position:relative;padding-top:max(60%,326px);height:0;width:100%">
-        <iframe allow="clipboard-write" sandbox="allow-top-navigation allow-top-navigation-by-user-activation allow-downloads allow-scripts allow-same-origin allow-popups allow-modals allow-popups-to-escape-sandbox allow-forms" allowfullscreen="true" style="position:absolute;border:none;width:100%;height:100%;left:0;right:0;top:0;bottom:0;" src="https://heyzine.com/flip-book/b5dc29f497.html"></iframe>
-      </div>
+      <div class="lt-fb" data-fusionne="52-53:/img/flip/p52-53-eval-v3.webp" data-double="52" data-sauter="21-25,35-39,41-45,47-51,54-55" data-total="60" data-pages="/img/flip/p" data-couverture="/img/flip/couv-anglais.webp" data-remplace="20:/img/flip/p20-suivi-v3.webp,29:/img/flip/p29-astuces-v3.webp,34:/img/flip/p34-conseil-v3.webp,40:/img/flip/p40-reunion-v3.webp,46:/img/flip/p46-reunion2-v3.webp,52:/img/flip/p52-eval-v3.webp,28:/img/flip/p28-anglais-v4.webp"></div>
     </div>
   </section>
 
@@ -777,13 +794,10 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
 
   #lt-contact-button img {
     display: block !important;
-
-    width: 54px !important;
-    height: 54px !important;
-
-    max-width: 54px !important;
-    max-height: 54px !important;
-
+    width: 38px !important;
+    height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
     object-fit: contain !important;
   }
 
@@ -1222,12 +1236,11 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
     }
 
     #lt-contact-button img {
-      width: 48px !important;
-      height: 48px !important;
-
-      max-width: 48px !important;
-      max-height: 48px !important;
-    }
+    width: 34px !important;
+    height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
 
     #lt-contact-badge {
       width: 20px !important;
@@ -1464,15 +1477,14 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
      EMAILJS
      ============================================================ -->
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
 
 <script>
   (function () {
     var LT_CONFIG = {
       publicKey: "1JxSuGDrkeYVU0IV-",
       serviceId: "service_l3swpxd",
-      templateId: "template_mlsp1tl",
-      destinationEmail: "contact@la-trousse.fr"
+      templateId: "template_mlsp1tl"
     };
 
     var ltChatIsOpen = false;
@@ -1658,7 +1670,6 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
         reply_to: customerEmail,
         message: customerMessage,
         page_url: window.location.href,
-        to_email: LT_CONFIG.destinationEmail,
         website_name: "La trousse"
       };
 
@@ -1818,7 +1829,7 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
       <div>
         <p class="lt-md-tag">Bientôt disponible</p>
         <h3 class="lt-md-t" id="lt-md-t">Prévenez-moi</h3>
-        <p class="lt-md-p">Vous recevrez un email le jour de la mise en ligne, <strong>courant août</strong>.</p>
+        <p class="lt-md-p">Vous recevrez un email le jour de la mise en ligne, <strong>dans les tout prochains jours</strong>.</p>
       </div>
     </div>
     <form class="lt-wl-form" id="lt-wl-form" novalidate>
@@ -1911,7 +1922,7 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
       err.textContent = 'Merci d\u2019indiquer un email valide.'; err.hidden = false; return;
     }
     btn.disabled = true; btn.textContent = 'Envoi\u2026';
-    fetch('/api/waitlist', {
+    (window.ltEnvoyer || window.fetch)('/api/waitlist', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
@@ -1946,7 +1957,7 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
       msg.hidden = false; msg.textContent = 'Merci d\u2019indiquer un email valide.'; return;
     }
     b.disabled = true; b.textContent = 'Envoi\u2026';
-    fetch('/api/waitlist', {
+    (window.ltEnvoyer || window.fetch)('/api/waitlist', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({ email: email, matiere: f.matiere.value, couverture: f.couverture.value })
     })
@@ -1963,9 +1974,9 @@ body.lt-md-ouvert #lt-widget{display:none!important;}
 })();
 </script>
 <footer style="text-align:center;padding:26px 20px 30px;font-family:'Nunito Sans',system-ui,Arial,sans-serif;font-size:13px;color:#94a0bd;background:transparent;">
-  <a href="/mentions-legales" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Mentions légales</a>
   <a href="/confidentialite" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Confidentialité</a>
   <a href="/cdn-cgi/l/email-protection#2d4e4243594c4e596d414c00595f42585e5e48034b5f" style="color:#5f6c8a;text-decoration:none;margin:0 10px;">Contact</a>
 </footer>
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/js/video.js" defer></script><script src="/js/flipbook.js" defer></script><script src="/js/garde.js" defer></script><script src="/js/stats.js" defer></script>
+</body>
 </html>

@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tes ressources — La Trousse</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --marine: #1e2d5a; --marine-fonce: #16213f; --bleu: #3d5fc4;
+    --encre: #16213f; --gris: #5f6c8a;
+    --trait: #e3e8f2; --fond: #fff; --creme: #eff2f9;
+    --police: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body { margin: 0; font-family: var(--police); color: var(--encre); background: var(--fond);
+         line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .contenu { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header { border-bottom: 1px solid var(--trait); padding: 44px 0 34px; }
+  header h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 10px; letter-spacing: -.02em; }
+  header p { margin: 0; color: var(--gris); font-size: 1.05rem; max-width: 60ch; }
+  .compte { display: inline-block; margin-top: 16px; font-size: .82rem; color: var(--marine);
+             background: var(--creme); border-radius: 999px; padding: 5px 13px; font-weight: 600; }
+
+  section { padding: 40px 0 8px; }
+  section h2 { font-size: 1.32rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  .chapo { margin: 0 0 22px; color: var(--gris); max-width: 62ch; }
+
+  .filtres { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
+  .f { font: inherit; font-size: .85rem; padding: 6px 13px; border: 1px solid var(--trait);
+        background: var(--fond); border-radius: 999px; cursor: pointer; color: var(--gris); }
+  .f:hover { border-color: var(--marine); color: var(--marine); }
+  .f.actif { background: var(--encre); border-color: var(--encre); color: #fff; }
+
+  .grille { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
+  .carte { border: 1px solid var(--trait); border-radius: 12px; overflow: hidden; background: var(--fond);
+            display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s; }
+  .carte:hover { border-color: #cfd3ca; box-shadow: 0 3px 14px rgba(0,0,0,.05); }
+  .carte[hidden] { display: none; }
+
+  .apercu { border: 0; padding: 0; margin: 0; background: var(--creme); cursor: zoom-in;
+             position: relative; display: block; width: 100%; border-bottom: 1px solid var(--trait); }
+  .apercu img { display: block; width: 100%; height: auto; }
+  .loupe { position: absolute; inset: auto 0 0 0; background: rgba(27,29,26,.82); color: #fff;
+            font-size: .78rem; padding: 7px; }
+  @media (hover: hover) {
+    .loupe { opacity: 0; transition: opacity .15s; }
+    .apercu:hover .loupe, .apercu:focus-visible .loupe { opacity: 1; }
+  }
+
+  .infos { padding: 15px 16px 17px; display: flex; flex-direction: column; flex: 1; }
+  .infos h3 { font-size: .97rem; margin: 0 0 5px; line-height: 1.35; }
+  .infos p { margin: 0 0 8px; font-size: .86rem; color: var(--gris); }
+  .meta { font-size: .76rem !important; color: #8d918b !important; margin-top: auto !important; }
+  .tag { font-size: .68rem; font-weight: 600; color: var(--c);
+          background: color-mix(in srgb, var(--c) 10%, white); border-radius: 4px;
+          padding: 2px 6px; white-space: nowrap; vertical-align: 1px; }
+
+  .dl { display: block; text-align: center; text-decoration: none; margin-top: 12px;
+         background: var(--marine); color: #fff; font-size: .89rem; font-weight: 600;
+         padding: 9px 12px; border-radius: 7px; }
+  .dl:hover { background: var(--marine-fonce); }
+  .dl.second { background: #fff; color: var(--marine); border: 1px solid var(--trait);
+                margin-top: 7px; font-weight: 600; }
+  .dl.second:hover { border-color: var(--marine); background: var(--creme); }
+  .lire { display: block; text-align: center; text-decoration: none; margin-top: 12px;
+           background: var(--marine); color: #fff; font-size: .89rem; font-weight: 600;
+           padding: 9px 12px; border-radius: 7px; }
+  .lire:hover { background: var(--marine-fonce); }
+  section[hidden] { display: none; }
+
+
+  .canva { margin-top: 20px; border: 1px solid var(--trait); border-left: 3px solid var(--marine);
+            border-radius: 10px; padding: 17px 19px; background: var(--creme); }
+  .canva h3 { margin: 0 0 5px; font-size: .97rem; }
+  .canva p { margin: 0 0 11px; font-size: .88rem; color: var(--gris); }
+  .canva a { display: inline-block; text-decoration: none; border: 1px solid var(--marine);
+              color: var(--marine); font-size: .87rem; font-weight: 600; padding: 8px 15px; border-radius: 7px; }
+  .canva a:hover { background: var(--marine); color: #fff; }
+
+  .avis { margin: 30px 0 4px; border: 1px solid var(--trait); border-left: 3px solid var(--bleu);
+           border-radius: 11px; padding: 22px 24px; background: var(--creme); }
+  /* quand on connaît l'agenda acheté, sa couverture illustre le bloc */
+  .avis.avec-couv { display: flex; align-items: flex-start; gap: 20px; }
+  /* les visuels d'agenda sont déjà détourés : ni cadre, ni ombre, ni arrondi,
+     sinon on rajoute un rectangle blanc autour d'une image sans fond */
+  .avis .couv { flex: 0 0 124px; width: 124px; height: auto; display: block; }
+  .avis-texte { flex: 1; min-width: 0; }
+  @media (max-width: 560px) {
+    .avis.avec-couv { gap: 14px; padding: 18px; }
+    .avis .couv { flex-basis: 104px; width: 104px; }
+  }
+  .avis h2 { font-size: 1.1rem; margin: 0 0 6px; }
+  .avis p { margin: 0 0 14px; color: var(--gris); max-width: 62ch; font-size: .93rem; }
+  .avis a { display: inline-block; text-decoration: none; border: 1px solid var(--trait);
+             color: var(--encre); font-size: .89rem; font-weight: 600; padding: 9px 16px; border-radius: 7px; }
+  .avis a:hover { border-color: var(--encre); }
+  .avis a#lien-avis { background: var(--marine); border-color: var(--marine); color: #fff; }
+  .avis a#lien-avis:hover { background: var(--marine-fonce); }
+  .avis a.repli { margin-left: 10px; font-weight: 500; color: var(--gris); font-size: .85rem; }
+  .avis a.repli[hidden] { display: none; }
+  @media (max-width: 560px) {
+    .avis a { display: block; text-align: center; }
+    .avis a.repli { margin: 9px 0 0; }
+  }
+
+  .rappel-avis { margin-top: 46px; padding: 0; }
+  .rappel-avis p { margin: 0; color: var(--gris); font-size: .9rem; }
+  .rappel-avis a { color: var(--marine); font-weight: 600; }
+  footer { margin-top: 30px; border-top: 1px solid var(--trait); padding: 22px 0 40px;
+            color: #8d918b; font-size: .82rem; }
+
+  /* Visionneuse : images de pages, pas d'iframe PDF (Android ne sait pas les afficher) */
+  .vis { position: fixed; inset: 0; z-index: 50; background: #14160f; display: none;
+          flex-direction: column; }
+  .vis[open] { display: flex; }
+  .barre { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            background: #fff; border-bottom: 1px solid var(--trait); flex: 0 0 auto; }
+  .barre strong { font-size: .9rem; flex: 1; min-width: 0; overflow: hidden;
+                   text-overflow: ellipsis; white-space: nowrap; }
+  .barre a, .barre button { font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer;
+            border-radius: 7px; padding: 8px 13px; text-decoration: none;
+            border: 1px solid var(--trait); background: #fff; color: var(--encre); white-space: nowrap; }
+  .barre a { background: var(--marine); border-color: var(--marine); color: #fff; }
+  .feuilles { flex: 1; overflow-y: auto; overflow-x: hidden;
+               -webkit-overflow-scrolling: touch; padding: 14px 10px 26px; }
+  .feuilles img { display: block; width: 100%; max-width: 820px; height: auto; margin: 0 auto 14px;
+                   border-radius: 4px; background: #fff; }
+  .numero { text-align: center; color: #9aa094; font-size: .78rem; padding: 2px 0 14px; }
+
+  @media (max-width: 560px) {
+    .grille { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 15px; }
+    header { padding: 32px 0 26px; }
+    .barre a, .barre button { padding: 8px 11px; font-size: .8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="contenu">
+
+<header>
+  <h1>Tes ressources</h1>
+  <p>Tout ce qui accompagne ton agenda, à consulter ici ou à télécharger. Rien à installer, pas de compte à créer.</p>
+  <span class="compte">27 documents · accès libre</span>
+</header>
+
+  <section class="avis">
+    <h2>Un mot sur ton agenda ?</h2>
+    <p>Tes ressources sont juste en dessous, sans condition. Mais si ton agenda te sert au quotidien, un avis aide les collègues à se décider, et nous à savoir quoi améliorer. Ça prend une minute, et tu y dis ce que tu penses vraiment.</p>
+    <a href="#" id="lien-avis" target="_blank" rel="noopener">Laisser un avis</a>
+    <a href="#" id="lien-repli" target="_blank" rel="noopener" class="repli">Ça ne s'ouvre pas ? Passe par tes achats Amazon</a>
+  </section>
+
+  <section id="kit" data-section-matiere="">
+    <h2>Le kit de survie</h2>
+    <p class="chapo">Deux guides pour les moments où la classe part en vrac.</p>
+
+    <div class="grille">
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Transitions et temps morts">
+          <img src="pages/Transitions et temps morts/p-1.jpg"
+               alt="Aperçu de Transitions et temps morts" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Transitions et temps morts </h3>
+          <p>Des protocoles pour les changements d&#x27;activité, la distribution, le retour au calme, la fin de cours.</p>
+          <p class="meta">5 pages · PDF · 350 Ko</p>
+          <a class='lire' href='guides/transitions.html'>Lire en ligne</a>
+          <a class="dl second" href="pdf/Transitions et temps morts.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Activites sans preparation">
+          <img src="pages/Activites sans preparation/p-1.jpg"
+               alt="Aperçu de Activités sans préparation" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Activités sans préparation </h3>
+          <p>18 activités classées par durée, de 5 minutes à une heure. Aucun matériel, aucune photocopie.</p>
+          <p class="meta">4 pages · PDF · 166 Ko</p>
+          <a class='lire' href='guides/activites.html'>Lire en ligne</a>
+          <a class="dl second" href="pdf/Activites sans preparation.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="anecdotes" data-section-matiere="">
+    <h2>Les anecdotes à raconter</h2>
+    <p class="chapo">Une série par matière, pour lancer un cours ou occuper cinq minutes.</p>
+    <div class="filtres" role="group" aria-label="Filtrer par matière">
+      <button class="f actif" data-f="">Toutes</button><button class="f" data-f="anglais">Anglais</button><button class="f" data-f="eps">EPS</button><button class="f" data-f="espagnol">Espagnol</button><button class="f" data-f="francais">Français</button><button class="f" data-f="hg">Histoire-Géo</button><button class="f" data-f="maths">Maths</button><button class="f" data-f="pc">Physique-Chimie</button><button class="f" data-f="pedago">Pédagogie</button><button class="f" data-f="svt">SVT</button>
+    </div>
+    <div class="grille">
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Anecdotes - SVT">
+          <img src="pages/Anecdotes - SVT/p-01.jpg"
+               alt="Aperçu de Anecdotes — SVT" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — SVT <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">22 pages · PDF · 2,3 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - SVT.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="maths">
+        <button class="apercu" data-doc="Anecdotes - Maths">
+          <img src="pages/Anecdotes - Maths/p-01.jpg"
+               alt="Aperçu de Anecdotes — Maths" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Maths <span class="tag" style="--c:#1e2d5a">Maths</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,3 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Maths.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="francais">
+        <button class="apercu" data-doc="Anecdotes - Francais">
+          <img src="pages/Anecdotes - Francais/p-01.jpg"
+               alt="Aperçu de Anecdotes — Français" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Français <span class="tag" style="--c:#1e2d5a">Français</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,2 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Francais.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="anglais">
+        <button class="apercu" data-doc="Anecdotes - Anglais">
+          <img src="pages/Anecdotes - Anglais/p-01.jpg"
+               alt="Aperçu de Anecdotes — Anglais" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Anglais <span class="tag" style="--c:#1e2d5a">Anglais</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,2 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Anglais.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="espagnol">
+        <button class="apercu" data-doc="Anecdotes - Espagnol">
+          <img src="pages/Anecdotes - Espagnol/p-01.jpg"
+               alt="Aperçu de Anecdotes — Espagnol" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Espagnol <span class="tag" style="--c:#1e2d5a">Espagnol</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,3 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Espagnol.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="hg">
+        <button class="apercu" data-doc="Anecdotes - HG">
+          <img src="pages/Anecdotes - HG/p-01.jpg"
+               alt="Aperçu de Anecdotes — Histoire-Géo" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Histoire-Géo <span class="tag" style="--c:#1e2d5a">Histoire-Géo</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,2 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - HG.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="pc">
+        <button class="apercu" data-doc="Anecdotes - Physique-Chimie">
+          <img src="pages/Anecdotes - Physique-Chimie/p-01.jpg"
+               alt="Aperçu de Anecdotes — Physique-Chimie" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Physique-Chimie <span class="tag" style="--c:#1e2d5a">Physique-Chimie</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,0 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Physique-Chimie.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="eps">
+        <button class="apercu" data-doc="Anecdotes - EPS">
+          <img src="pages/Anecdotes - EPS/p-01.jpg"
+               alt="Aperçu de Anecdotes — EPS" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — EPS <span class="tag" style="--c:#1e2d5a">EPS</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 1,1 Mo</p>
+          
+          <a class="dl" href="pdf/Anecdotes - EPS.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="pedago">
+        <button class="apercu" data-doc="Anecdotes - Pedago">
+          <img src="pages/Anecdotes - Pedago/p-01.jpg"
+               alt="Aperçu de Anecdotes — Pédagogie" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Anecdotes — Pédagogie <span class="tag" style="--c:#1e2d5a">Pédagogie</span></h3>
+          <p>Des histoires courtes à raconter en classe.</p>
+          <p class="meta">10 pages · PDF · 809 Ko</p>
+          
+          <a class="dl" href="pdf/Anecdotes - Pedago.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="pages" data-section-matiere="">
+    <h2>Les pages à imprimer</h2>
+    <p class="chapo">À glisser dans ton agenda quand il te manque une page.</p>
+
+    <div class="grille">
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Calendriers x4">
+          <img src="pages/Calendriers x4/p-1.jpg"
+               alt="Aperçu de Calendriers" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Calendriers </h3>
+          <p>Quatre modèles de calendrier annuel.</p>
+          <p class="meta">4 pages · PDF · 1,0 Mo</p>
+          
+          <a class="dl" href="pdf/Calendriers x4.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Emploi du temps">
+          <img src="pages/Emploi du temps/p-1.jpg"
+               alt="Aperçu de Emploi du temps" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Emploi du temps </h3>
+          <p>Une grille vierge à remplir.</p>
+          <p class="meta">1 page · PDF · 94 Ko</p>
+          
+          <a class="dl" href="pdf/Emploi du temps.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Conseils de classe">
+          <img src="pages/Conseils de classe/p-1.jpg"
+               alt="Aperçu de Conseils de classe" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Conseils de classe </h3>
+          <p>Pour préparer et noter tes conseils.</p>
+          <p class="meta">6 pages · PDF · 269 Ko</p>
+          
+          <a class="dl" href="pdf/Conseils de classe.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Evaluations">
+          <img src="pages/Evaluations/p-1.jpg"
+               alt="Aperçu de Évaluations" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Évaluations </h3>
+          <p>Le suivi de tes évaluations.</p>
+          <p class="meta">2 pages · PDF · 91 Ko</p>
+          
+          <a class="dl" href="pdf/Evaluations.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Page de notes">
+          <img src="pages/Page de notes/p-1.jpg"
+               alt="Aperçu de Page de notes" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Page de notes </h3>
+          <p>Une page libre, quadrillée.</p>
+          <p class="meta">1 page · PDF · 24 Ko</p>
+          
+          <a class="dl" href="pdf/Page de notes.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Partie PP">
+          <img src="pages/Partie PP/p-1.jpg"
+               alt="Aperçu de Professeur principal" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Professeur principal </h3>
+          <p>Les pages spécifiques au rôle de PP.</p>
+          <p class="meta">4 pages · PDF · 318 Ko</p>
+          
+          <a class="dl" href="pdf/Partie PP.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Projets - Sorties">
+          <img src="pages/Projets - Sorties/p-1.jpg"
+               alt="Aperçu de Projets et sorties" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Projets et sorties </h3>
+          <p>Pour suivre tes projets et sorties scolaires.</p>
+          <p class="meta">3 pages · PDF · 185 Ko</p>
+          
+          <a class="dl" href="pdf/Projets - Sorties.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="RDV - Heures sup">
+          <img src="pages/RDV - Heures sup/p-1.jpg"
+               alt="Aperçu de RDV et heures sup" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>RDV et heures sup </h3>
+          <p>Rendez-vous parents et heures supplémentaires.</p>
+          <p class="meta">2 pages · PDF · 163 Ko</p>
+          
+          <a class="dl" href="pdf/RDV - Heures sup.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="Reunions">
+          <img src="pages/Reunions/p-1.jpg"
+               alt="Aperçu de Réunions" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Réunions </h3>
+          <p>De quoi prendre des notes en réunion.</p>
+          <p class="meta">2 pages · PDF · 232 Ko</p>
+          
+          <a class="dl" href="pdf/Reunions.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="canva">
+    <h3>Ta liste d'élèves, sans la recopier</h3>
+    <p>Tu colles ta liste depuis Pronote ou Excel, le modèle la met en forme aux bonnes dimensions. Tu imprimes, tu découpes, tu colles dans les pages d'évaluation de ton agenda. Environ 2 h gagnées sur l'année.</p>
+    <a href="https://www.canva.com/design/DAHTZ_VHbDc/QG1RDx5VlniqQjde2COYgA/view?mode=preview" target="_blank" rel="noopener">Ouvrir le modèle Canva</a>
+  </div>
+
+  <section id="bonus-svt" data-section-matiere="svt" hidden>
+    <h2>Le coin SVT</h2>
+    <p class="chapo">Le jeu Pokémon SVT et ce qui va avec.</p>
+
+    <div class="grille">
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Jeu Pokemon SVT">
+          <img src="pages/Jeu Pokemon SVT/p-01.jpg"
+               alt="Aperçu de Jeu Pokémon SVT" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Jeu Pokémon SVT <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>Le jeu de cartes à imprimer, version standard.</p>
+          <p class="meta">16 pages · PDF · 3,6 Mo</p>
+          
+          <a class="dl" href="pdf/Jeu Pokemon SVT.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Jeu Pokemon SVT HD">
+          <img src="pages/Jeu Pokemon SVT HD/p-01.jpg"
+               alt="Aperçu de Jeu Pokémon SVT — HD" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Jeu Pokémon SVT — HD <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>La même chose en haute définition, pour une impression soignée.</p>
+          <p class="meta">16 pages · PDF · 5,3 Mo</p>
+          
+          <a class="dl" href="pdf/Jeu Pokemon SVT HD.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Regles Pokemon SVT">
+          <img src="pages/Regles Pokemon SVT/p-1.jpg"
+               alt="Aperçu de Les règles du jeu" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Les règles du jeu <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>La fiche de règles, à afficher ou à distribuer.</p>
+          <p class="meta">1 page · PDF · 213 Ko</p>
+          
+          <a class="dl" href="pdf/Regles Pokemon SVT.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Tapis de jeu Pokemon">
+          <img src="pages/Tapis de jeu Pokemon/p-1.jpg"
+               alt="Aperçu de Le tapis de jeu" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Le tapis de jeu <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>Le plateau à imprimer en A4.</p>
+          <p class="meta">1 page · PDF · 192 Ko</p>
+          
+          <a class="dl" href="pdf/Tapis de jeu Pokemon.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Les Pokemon dans la vraie vie">
+          <img src="pages/Les Pokemon dans la vraie vie/p-001.jpg"
+               alt="Aperçu de Les Pokémon dans la vraie vie" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Les Pokémon dans la vraie vie <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>126 pages : chaque Pokémon face à l&#x27;espèce réelle dont il s&#x27;inspire.</p>
+          <p class="meta">126 pages · PDF · 4,8 Mo</p>
+          
+          <a class="dl" href="pdf/Les Pokemon dans la vraie vie.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+      <article class="carte" data-matiere="svt">
+        <button class="apercu" data-doc="Prepa CAPES AGREG">
+          <img src="pages/Prepa CAPES AGREG/p-1.jpg"
+               alt="Aperçu de Prépa CAPES et agrégation" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Prépa CAPES et agrégation <span class="tag" style="--c:#1e2d5a">SVT</span></h3>
+          <p>Pour celles et ceux qui préparent les concours de SVT.</p>
+          <p class="meta">4 pages · PDF · 564 Ko</p>
+          
+          <a class="dl" href="pdf/Prepa CAPES AGREG.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="plan" data-section-matiere="">
+    <h2>Le plan de classe</h2>
+    <p class="chapo">Prêt à imprimer, ou à personnaliser dans Canva.</p>
+
+    <div class="grille">
+      <article class="carte" data-matiere="">
+        <button class="apercu" data-doc="PDC ready">
+          <img src="pages/PDC ready/p-23.jpg"
+               alt="Aperçu de Plans de classe prêts" loading="lazy" width="300" height="424">
+          <span class="loupe">Feuilleter</span>
+        </button>
+        <div class="infos">
+          <h3>Plans de classe prêts </h3>
+          <p>23 dispositions de salle, prêtes à imprimer.</p>
+          <p class="meta">23 pages · PDF · 267 Ko</p>
+          
+          <a class="dl" href="pdf/PDC ready.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="canva">
+    <h3>Ton plan de classe, à personnaliser</h3>
+    <p>Le modèle s'ouvre dans Canva : tu choisis la disposition, les couleurs, et tu places les noms de tes élèves.</p>
+    <a href="https://www.canva.com/design/DAGt6Z8sYxY/IwVVS5f9ObngO3DWFZzwrQ/view?mode=preview" target="_blank" rel="noopener">Ouvrir le modèle Canva</a>
+  </div>
+
+  <section class="rappel-avis">
+    <p>Ton agenda te sert ? <a href="#" id="lien-avis-bas" target="_blank" rel="noopener">Laisse-lui un avis</a>.</p>
+  </section>
+
+  <footer>La Trousse · la-trousse.fr</footer>
+</div>
+
+<!-- Bulles flottantes, reprises telles quelles des pages agenda pour que le
+     site garde le même comportement partout. Le lien Amazon est générique
+     Seule la bulle de contact est gardée : ces pages s'adressent à quelqu'un
+     qui a DÉJÀ acheté son agenda, lui proposer de l'acheter n'a pas de sens. -->
+<style>
+/* ============================================================
+     CONTENEUR DES BULLES
+     ============================================================ */
+
+  #lt-buttons {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 18px !important;
+    z-index: 2147483647 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+  }
+
+  .lt-bubble-wrapper {
+    position: relative !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .lt-floating-button {
+    position: relative !important;
+
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    min-height: 58px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    margin: 0 !important;
+    padding: 6px !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+    outline: none !important;
+
+    text-decoration: none !important;
+    cursor: pointer !important;
+
+    box-shadow:
+      0 5px 17px rgba(0, 0, 0, 0.20),
+      0 2px 6px rgba(0, 0, 0, 0.10) !important;
+
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease !important;
+  }
+
+  .lt-floating-button:hover {
+    transform: translateY(-2px) scale(1.05) !important;
+
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.24),
+      0 3px 8px rgba(0, 0, 0, 0.12) !important;
+  }
+
+  .lt-floating-button:active {
+    transform: scale(0.96) !important;
+  }
+
+  /* ============================================================
+     CROIX DE FERMETURE
+     ============================================================ */
+
+  .lt-bubble-close {
+    position: absolute !important;
+    top: -6px !important;
+    right: -6px !important;
+    z-index: 10 !important;
+
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: 1px solid #e1e1e1 !important;
+    border-radius: 50% !important;
+
+    background: #ffffff !important;
+    color: #555555 !important;
+
+    font-family: Arial, sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    line-height: 20px !important;
+
+    cursor: pointer !important;
+    pointer-events: auto !important;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  .lt-bubble-close:hover {
+    background: #eeeeee !important;
+    color: #111111 !important;
+  }
+
+  /* ============================================================
+     AMAZON
+     ============================================================ */
+
+  #lt-amazon-button {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+  }
+
+  #lt-amazon-button img {
+    display: block !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    max-width: 40px !important;
+    max-height: 40px !important;
+
+    object-fit: contain !important;
+  }
+
+  /* ============================================================
+     BOOKMUNDO
+     ============================================================ */
+
+  #lt-bookmundo-button {
+    background: #ffffff !important;
+    border: 1px solid #e8e8e8 !important;
+  }
+
+  #lt-bookmundo-button img {
+    display: block !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    max-width: 41px !important;
+    max-height: 41px !important;
+
+    object-fit: contain !important;
+  }
+
+  /* ============================================================
+     CONTACT LA TROUSSE
+     ============================================================ */
+
+  #lt-contact-button {
+    padding: 3px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+
+    animation: lt-contact-bounce 2.6s ease-in-out infinite !important;
+  }
+
+  #lt-contact-button:hover {
+    animation: none !important;
+  }
+
+  #lt-contact-button img {
+    display: block !important;
+    width: 38px !important;
+    height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+    object-fit: contain !important;
+  }
+
+  #lt-contact-badge {
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+
+    width: 22px !important;
+    height: 22px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    border: 1px solid #ffffff !important;
+    border-radius: 50% !important;
+
+    background: #ffffff !important;
+
+    font-size: 12px !important;
+    line-height: 1 !important;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  @keyframes lt-contact-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  /* ============================================================
+     TEXTES AU SURVOL
+     ============================================================ */
+
+  .lt-floating-button::before {
+    position: absolute !important;
+    right: calc(100% + 10px) !important;
+    top: 50% !important;
+
+    transform: translateY(-50%) translateX(5px) !important;
+
+    padding: 7px 10px !important;
+
+    border-radius: 8px !important;
+
+    background: rgba(20, 20, 20, 0.92) !important;
+    color: #ffffff !important;
+
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+
+    pointer-events: none !important;
+
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0.2s ease !important;
+  }
+
+  #lt-amazon-button::before {
+    content: "Acheter sur Amazon" !important;
+  }
+
+  #lt-bookmundo-button::before {
+    content: "Acheter sur Bookmundo" !important;
+  }
+
+  #lt-contact-button::before {
+    content: "Nous contacter" !important;
+  }
+
+  .lt-floating-button:hover::before {
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: translateY(-50%) translateX(0) !important;
+  }
+
+  /* ============================================================
+     FENÊTRE DE CONTACT
+     ============================================================ */
+
+  #lt-contact-window {
+    position: fixed !important;
+    right: 18px !important;
+    bottom: 88px !important;
+    z-index: 2147483646 !important;
+
+    width: 355px !important;
+    max-width: calc(100vw - 30px) !important;
+
+    display: none !important;
+    flex-direction: column !important;
+
+    overflow: hidden !important;
+
+    border: 1px solid rgba(11, 35, 79, 0.10) !important;
+    border-radius: 18px !important;
+
+    background: #ffffff !important;
+
+    box-shadow:
+      0 15px 50px rgba(0, 0, 0, 0.24),
+      0 4px 12px rgba(0, 0, 0, 0.10) !important;
+  }
+
+  #lt-contact-window.lt-open {
+    display: flex !important;
+
+    animation: lt-window-open 0.22s ease-out !important;
+  }
+
+  @keyframes lt-window-open {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* ============================================================
+     HEADER DE LA FENÊTRE
+     ============================================================ */
+
+  #lt-contact-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+
+    padding: 15px 17px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+  }
+
+  #lt-header-logo-box {
+    width: 62px !important;
+    height: 62px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-shrink: 0 !important;
+
+    padding: 2px !important;
+
+    border: 2px solid rgba(255, 255, 255, 0.45) !important;
+    border-radius: 50% !important;
+
+    background: rgba(255, 255, 255, 0.10) !important;
+  }
+
+  #lt-header-logo {
+    display: block !important;
+
+    width: 58px !important;
+    height: 58px !important;
+
+    max-width: 58px !important;
+    max-height: 58px !important;
+
+    object-fit: contain !important;
+  }
+
+  #lt-header-information {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  #lt-header-title {
+    color: #ffffff !important;
+
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+  }
+
+  #lt-header-status {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+
+    margin-top: 4px !important;
+
+    color: rgba(255, 255, 255, 0.80) !important;
+
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+
+  #lt-header-status::before {
+    content: "" !important;
+
+    display: block !important;
+
+    width: 8px !important;
+    height: 8px !important;
+
+    flex-shrink: 0 !important;
+
+    border-radius: 50% !important;
+
+    background: #4ee27d !important;
+  }
+
+  #lt-close-button {
+    width: 34px !important;
+    height: 34px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex-shrink: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    border: none !important;
+    border-radius: 50% !important;
+
+    background: transparent !important;
+    color: #ffffff !important;
+
+    font-size: 22px !important;
+    line-height: 1 !important;
+
+    cursor: pointer !important;
+  }
+
+  #lt-close-button:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  /* ============================================================
+     CORPS DU FORMULAIRE
+     ============================================================ */
+
+  #lt-contact-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 13px !important;
+
+    padding: 18px !important;
+
+    background: #ffffff !important;
+  }
+
+  #lt-welcome-message {
+    padding: 13px 14px !important;
+
+    border-radius: 5px 16px 16px 16px !important;
+
+    background: #f0f4fa !important;
+    color: #222222 !important;
+
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+
+  .lt-field {
+    width: 100% !important;
+
+    margin: 0 !important;
+    padding: 11px 13px !important;
+
+    border: 1.5px solid #dfe4ec !important;
+    border-radius: 10px !important;
+
+    outline: none !important;
+
+    background: #ffffff !important;
+    color: #222222 !important;
+
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease !important;
+  }
+
+  .lt-field:focus {
+    border-color: #18458d !important;
+
+    box-shadow: 0 0 0 3px rgba(24, 69, 141, 0.10) !important;
+  }
+
+  #lt-message {
+    min-height: 105px !important;
+    resize: vertical !important;
+  }
+
+  #lt-send-button {
+    width: 100% !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+
+    margin: 0 !important;
+    padding: 12px 14px !important;
+
+    border: none !important;
+    border-radius: 10px !important;
+
+    background: linear-gradient(
+      135deg,
+      #0b234f 0%,
+      #18458d 100%
+    ) !important;
+
+    color: #ffffff !important;
+
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+
+    cursor: pointer !important;
+
+    transition:
+      filter 0.15s ease,
+      transform 0.1s ease !important;
+  }
+
+  #lt-send-button:hover {
+    filter: brightness(1.07) !important;
+  }
+
+  #lt-send-button:active {
+    transform: scale(0.98) !important;
+  }
+
+  #lt-send-button:disabled {
+    cursor: wait !important;
+    opacity: 0.75 !important;
+  }
+
+  #lt-success-message,
+  #lt-error-message {
+    display: none !important;
+
+    padding: 12px 14px !important;
+
+    border-radius: 10px !important;
+
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+  }
+
+  #lt-success-message {
+    border: 1px solid #a5d6a7 !important;
+
+    background: #e8f5e9 !important;
+    color: #2e7d32 !important;
+  }
+
+  #lt-error-message {
+    border: 1px solid #ef9a9a !important;
+
+    background: #ffebee !important;
+    color: #c62828 !important;
+  }
+
+  .lt-spinner {
+    width: 16px !important;
+    height: 16px !important;
+
+    border: 2px solid rgba(255, 255, 255, 0.40) !important;
+    border-top-color: #ffffff !important;
+    border-radius: 50% !important;
+
+    animation: lt-spinner-rotation 0.7s linear infinite !important;
+  }
+
+  @keyframes lt-spinner-rotation {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ============================================================
+     MOBILE
+     ============================================================ */
+
+  @media screen and (max-width: 640px) {
+    #lt-buttons {
+      right: 10px !important;
+      bottom: 12px !important;
+      gap: 9px !important;
+    }
+
+    .lt-floating-button {
+      width: 52px !important;
+      height: 52px !important;
+      min-width: 52px !important;
+      min-height: 52px !important;
+
+      padding: 5px !important;
+    }
+
+    #lt-amazon-button img {
+      max-width: 36px !important;
+      max-height: 36px !important;
+    }
+
+    #lt-bookmundo-button img {
+      max-width: 37px !important;
+      max-height: 37px !important;
+    }
+
+    #lt-contact-button {
+      padding: 2px !important;
+    }
+
+    #lt-contact-button img {
+    width: 34px !important;
+    height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
+
+    #lt-contact-badge {
+      width: 20px !important;
+      height: 20px !important;
+
+      font-size: 11px !important;
+    }
+
+    #lt-contact-window {
+      left: 10px !important;
+      right: 10px !important;
+      bottom: 75px !important;
+
+      width: auto !important;
+      max-width: none !important;
+      max-height: calc(100vh - 90px) !important;
+
+      overflow-y: auto !important;
+    }
+
+    #lt-header-logo-box {
+      width: 58px !important;
+      height: 58px !important;
+    }
+
+    #lt-header-logo {
+      width: 54px !important;
+      height: 54px !important;
+
+      max-width: 54px !important;
+      max-height: 54px !important;
+    }
+
+    .lt-floating-button::before {
+      display: none !important;
+    }
+  }
+</style>
+
+<div id="lt-widget">
+
+  <div id="lt-buttons">
+
+    <!-- AMAZON -->
+
+    
+
+    <!-- BOOKMUNDO -->
+
+    
+
+    <!-- CONTACT -->
+
+    <div
+      id="lt-contact-wrapper"
+      class="lt-bubble-wrapper"
+    >
+      <button
+        class="lt-bubble-close"
+        type="button"
+        data-target="lt-contact-wrapper"
+        aria-label="Masquer la bulle de contact"
+      >
+        ×
+      </button>
+
+      <button
+        id="lt-contact-button"
+        class="lt-floating-button"
+        type="button"
+        aria-label="Contacter La trousse"
+        title="Contacter La trousse"
+      >
+        <img
+          src="/img/logo-blanc-sans-fond-sans-ecriture-la-trousse.png"
+          alt="La trousse"
+        >
+
+        <span
+          id="lt-contact-badge"
+          aria-hidden="true"
+        >
+          💬
+        </span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ==========================================================
+       FENÊTRE DE CONTACT
+       ========================================================== -->
+
+  <div
+    id="lt-contact-window"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Formulaire de contact La trousse"
+  >
+
+    <div id="lt-contact-header">
+
+      <div id="lt-header-logo-box">
+        <img
+          id="lt-header-logo"
+          src="/img/logo-blanc-sans-fond-sans-ecriture-la-trousse.png"
+          alt="La trousse"
+        >
+      </div>
+
+      <div id="lt-header-information">
+        <div id="lt-header-title">
+          La trousse
+        </div>
+
+        <div id="lt-header-status">
+          En ligne · répond rapidement
+        </div>
+      </div>
+
+      <button
+        id="lt-close-button"
+        type="button"
+        aria-label="Fermer le formulaire"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <div id="lt-contact-body">
+
+      <div id="lt-welcome-message">
+        Bonjour 👋<br>
+        Une question sur nos agendas ? Envoyez-nous votre message et nous
+        vous répondrons dans les plus brefs délais.
+        <br><br>
+        <strong>L’équipe La trousse 😊</strong>
+      </div>
+
+      <input
+        id="lt-email"
+        class="lt-field"
+        type="email"
+        placeholder="Votre adresse e-mail"
+        autocomplete="email"
+      >
+
+      <textarea
+        id="lt-message"
+        class="lt-field"
+        placeholder="Écrivez votre message ici..."
+      ></textarea>
+
+      <button
+        id="lt-send-button"
+        type="button"
+      >
+        ✉️ Envoyer le message
+      </button>
+
+      <div id="lt-success-message">
+        ✅ Votre message a bien été envoyé. Un e-mail de confirmation vient de vous être adressé.
+      </div>
+
+      <div id="lt-error-message">
+        Une erreur est survenue. Vérifiez les informations indiquées et réessayez.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
+
+<script>
+  (function () {
+    var LT_CONFIG = {
+      publicKey: "1JxSuGDrkeYVU0IV-",
+      serviceId: "service_l3swpxd",
+      templateId: "template_mlsp1tl"
+    };
+
+    var ltChatIsOpen = false;
+
+    function ltGetElement(id) {
+      return document.getElementById(id);
+    }
+
+    function ltHideFeedback() {
+      var successMessage =
+        ltGetElement("lt-success-message");
+
+      var errorMessage =
+        ltGetElement("lt-error-message");
+
+      if (successMessage) {
+        successMessage.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+      }
+
+      if (errorMessage) {
+        errorMessage.style.setProperty(
+          "display",
+          "none",
+          "important"
+        );
+      }
+    }
+
+    function ltOpenWindow() {
+      var contactWindow =
+        ltGetElement("lt-contact-window");
+
+      var contactButton =
+        ltGetElement("lt-contact-button");
+
+      if (!contactWindow) {
+        return;
+      }
+
+      ltChatIsOpen = true;
+
+      contactWindow.classList.add("lt-open");
+
+      contactWindow.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+
+      if (contactButton) {
+        contactButton.style.animation = "none";
+      }
+
+      setTimeout(function () {
+        var emailField =
+          ltGetElement("lt-email");
+
+        if (emailField) {
+          emailField.focus();
+        }
+      }, 150);
+    }
+
+    function ltCloseWindow() {
+      var contactWindow =
+        ltGetElement("lt-contact-window");
+
+      if (!contactWindow) {
+        return;
+      }
+
+      ltChatIsOpen = false;
+
+      contactWindow.classList.remove("lt-open");
+
+      contactWindow.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    function ltToggleWindow() {
+      if (ltChatIsOpen) {
+        ltCloseWindow();
+      } else {
+        ltOpenWindow();
+      }
+    }
+
+    function ltHideBubble(targetId) {
+      var wrapper =
+        ltGetElement(targetId);
+
+      if (!wrapper) {
+        return;
+      }
+
+      wrapper.style.setProperty(
+        "display",
+        "none",
+        "important"
+      );
+
+      if (targetId === "lt-contact-wrapper") {
+        ltCloseWindow();
+      }
+    }
+
+    function ltSendMessage() {
+      var emailField =
+        ltGetElement("lt-email");
+
+      var messageField =
+        ltGetElement("lt-message");
+
+      var sendButton =
+        ltGetElement("lt-send-button");
+
+      var successMessage =
+        ltGetElement("lt-success-message");
+
+      var errorMessage =
+        ltGetElement("lt-error-message");
+
+      if (
+        !emailField ||
+        !messageField ||
+        !sendButton ||
+        !successMessage ||
+        !errorMessage
+      ) {
+        return;
+      }
+
+      ltHideFeedback();
+
+      var customerEmail =
+        emailField.value.trim();
+
+      var customerMessage =
+        messageField.value.trim();
+
+      if (!customerEmail) {
+        alert("Merci d’indiquer votre adresse e-mail.");
+
+        emailField.focus();
+
+        return;
+      }
+
+      var emailPattern =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailPattern.test(customerEmail)) {
+        alert("L’adresse e-mail indiquée n’est pas valide.");
+
+        emailField.focus();
+
+        return;
+      }
+
+      if (!customerMessage) {
+        alert("Merci d’écrire votre message.");
+
+        messageField.focus();
+
+        return;
+      }
+
+      sendButton.disabled = true;
+
+      sendButton.innerHTML =
+        '<span class="lt-spinner"></span>' +
+        '<span>Envoi en cours...</span>';
+
+      var templateParameters = {
+        from_name: "Visiteur du site",
+        from_email: customerEmail,
+        email: customerEmail,
+        reply_to: customerEmail,
+        message: customerMessage,
+        page_url: window.location.href,
+        website_name: "La trousse"
+      };
+
+      emailjs
+        .send(
+          LT_CONFIG.serviceId,
+          LT_CONFIG.templateId,
+          templateParameters
+        )
+        .then(function () {
+          sendButton.disabled = false;
+
+          sendButton.innerHTML =
+            "✉️ Envoyer le message";
+
+          successMessage.style.setProperty(
+            "display",
+            "block",
+            "important"
+          );
+
+          emailField.value = "";
+          messageField.value = "";
+        })
+        .catch(function (error) {
+          sendButton.disabled = false;
+
+          sendButton.innerHTML =
+            "✉️ Envoyer le message";
+
+          var errorDetails =
+            error && error.text
+              ? error.text
+              : "Erreur inconnue";
+
+          errorMessage.textContent =
+            "Une erreur est survenue : " +
+            errorDetails;
+
+          errorMessage.style.setProperty(
+            "display",
+            "block",
+            "important"
+          );
+
+          console.error(
+            "Erreur EmailJS :",
+            error
+          );
+        });
+    }
+
+    function ltInit() {
+      if (typeof emailjs === "undefined") {
+        console.error(
+          "EmailJS n’a pas été chargé."
+        );
+
+        return;
+      }
+
+      try {
+        emailjs.init({
+          publicKey: LT_CONFIG.publicKey
+        });
+      } catch (error) {
+        console.error(
+          "Erreur d’initialisation EmailJS :",
+          error
+        );
+      }
+
+      var contactButton =
+        ltGetElement("lt-contact-button");
+
+      var closeButton =
+        ltGetElement("lt-close-button");
+
+      var sendButton =
+        ltGetElement("lt-send-button");
+
+      if (contactButton) {
+        contactButton.addEventListener(
+          "click",
+          ltToggleWindow
+        );
+      }
+
+      if (closeButton) {
+        closeButton.addEventListener(
+          "click",
+          ltCloseWindow
+        );
+      }
+
+      if (sendButton) {
+        sendButton.addEventListener(
+          "click",
+          ltSendMessage
+        );
+      }
+
+      var bubbleCloseButtons =
+        document.querySelectorAll(
+          "#lt-widget .lt-bubble-close"
+        );
+
+      bubbleCloseButtons.forEach(
+        function (button) {
+          button.addEventListener(
+            "click",
+            function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+
+              var targetId =
+                button.getAttribute(
+                  "data-target"
+                );
+
+              ltHideBubble(targetId);
+            }
+          );
+        }
+      );
+
+      document.addEventListener(
+        "keydown",
+        function (event) {
+          if (
+            event.key === "Escape" &&
+            ltChatIsOpen
+          ) {
+            ltCloseWindow();
+          }
+        }
+      );
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        ltInit
+      );
+    } else {
+      ltInit();
+    }
+  })();
+</script>
+
+
+<div class="vis" id="vis" role="dialog" aria-modal="true" aria-label="Aperçu du document">
+  <div class="barre">
+    <strong id="vis-titre"></strong>
+    <a id="vis-dl" href="#" target="_blank" rel="noopener">Ouvrir le PDF</a>
+    <button id="vis-fermer">Fermer</button>
+  </div>
+  <div class="feuilles" id="vis-feuilles"></div>
+</div>
+
+<script>
+(function () {
+  var DOCS = {"Transitions et temps morts": {"titre": "Transitions et temps morts", "pdf": "Transitions et temps morts.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg"]}, "Activites sans preparation": {"titre": "Activités sans préparation", "pdf": "Activites sans preparation.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "Anecdotes - SVT": {"titre": "Anecdotes — SVT", "pdf": "Anecdotes - SVT.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg"]}, "Anecdotes - Maths": {"titre": "Anecdotes — Maths", "pdf": "Anecdotes - Maths.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - Francais": {"titre": "Anecdotes — Français", "pdf": "Anecdotes - Francais.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - Anglais": {"titre": "Anecdotes — Anglais", "pdf": "Anecdotes - Anglais.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - Espagnol": {"titre": "Anecdotes — Espagnol", "pdf": "Anecdotes - Espagnol.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - HG": {"titre": "Anecdotes — Histoire-Géo", "pdf": "Anecdotes - HG.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - Physique-Chimie": {"titre": "Anecdotes — Physique-Chimie", "pdf": "Anecdotes - Physique-Chimie.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - EPS": {"titre": "Anecdotes — EPS", "pdf": "Anecdotes - EPS.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Anecdotes - Pedago": {"titre": "Anecdotes — Pédagogie", "pdf": "Anecdotes - Pedago.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg"]}, "Calendriers x4": {"titre": "Calendriers", "pdf": "Calendriers x4.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "Emploi du temps": {"titre": "Emploi du temps", "pdf": "Emploi du temps.pdf", "imgs": ["p-1.jpg"]}, "Conseils de classe": {"titre": "Conseils de classe", "pdf": "Conseils de classe.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg", "p-5.jpg", "p-6.jpg"]}, "Evaluations": {"titre": "Évaluations", "pdf": "Evaluations.pdf", "imgs": ["p-1.jpg", "p-2.jpg"]}, "Page de notes": {"titre": "Page de notes", "pdf": "Page de notes.pdf", "imgs": ["p-1.jpg"]}, "Partie PP": {"titre": "Professeur principal", "pdf": "Partie PP.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "Projets - Sorties": {"titre": "Projets et sorties", "pdf": "Projets - Sorties.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg"]}, "RDV - Heures sup": {"titre": "RDV et heures sup", "pdf": "RDV - Heures sup.pdf", "imgs": ["p-1.jpg", "p-2.jpg"]}, "Reunions": {"titre": "Réunions", "pdf": "Reunions.pdf", "imgs": ["p-1.jpg", "p-2.jpg"]}, "Jeu Pokemon SVT": {"titre": "Jeu Pokémon SVT", "pdf": "Jeu Pokemon SVT.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg"]}, "Jeu Pokemon SVT HD": {"titre": "Jeu Pokémon SVT — HD", "pdf": "Jeu Pokemon SVT HD.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg"]}, "Regles Pokemon SVT": {"titre": "Les règles du jeu", "pdf": "Regles Pokemon SVT.pdf", "imgs": ["p-1.jpg"]}, "Tapis de jeu Pokemon": {"titre": "Le tapis de jeu", "pdf": "Tapis de jeu Pokemon.pdf", "imgs": ["p-1.jpg"]}, "Les Pokemon dans la vraie vie": {"titre": "Les Pokémon dans la vraie vie", "pdf": "Les Pokemon dans la vraie vie.pdf", "imgs": ["p-001.jpg", "p-002.jpg", "p-003.jpg", "p-004.jpg", "p-005.jpg", "p-006.jpg", "p-007.jpg", "p-008.jpg", "p-009.jpg", "p-010.jpg", "p-011.jpg", "p-012.jpg", "p-013.jpg", "p-014.jpg", "p-015.jpg", "p-016.jpg", "p-017.jpg", "p-018.jpg", "p-019.jpg", "p-020.jpg", "p-021.jpg", "p-022.jpg", "p-023.jpg", "p-024.jpg", "p-025.jpg", "p-026.jpg", "p-027.jpg", "p-028.jpg", "p-029.jpg", "p-030.jpg", "p-031.jpg", "p-032.jpg", "p-033.jpg", "p-034.jpg", "p-035.jpg", "p-036.jpg", "p-037.jpg", "p-038.jpg", "p-039.jpg", "p-040.jpg", "p-041.jpg", "p-042.jpg", "p-043.jpg", "p-044.jpg", "p-045.jpg", "p-046.jpg", "p-047.jpg", "p-048.jpg", "p-049.jpg", "p-050.jpg", "p-051.jpg", "p-052.jpg", "p-053.jpg", "p-054.jpg", "p-055.jpg", "p-056.jpg", "p-057.jpg", "p-058.jpg", "p-059.jpg", "p-060.jpg", "p-061.jpg", "p-062.jpg", "p-063.jpg", "p-064.jpg", "p-065.jpg", "p-066.jpg", "p-067.jpg", "p-068.jpg", "p-069.jpg", "p-070.jpg", "p-071.jpg", "p-072.jpg", "p-073.jpg", "p-074.jpg", "p-075.jpg", "p-076.jpg", "p-077.jpg", "p-078.jpg", "p-079.jpg", "p-080.jpg", "p-081.jpg", "p-082.jpg", "p-083.jpg", "p-084.jpg", "p-085.jpg", "p-086.jpg", "p-087.jpg", "p-088.jpg", "p-089.jpg", "p-090.jpg", "p-091.jpg", "p-092.jpg", "p-093.jpg", "p-094.jpg", "p-095.jpg", "p-096.jpg", "p-097.jpg", "p-098.jpg", "p-099.jpg", "p-100.jpg", "p-101.jpg", "p-102.jpg", "p-103.jpg", "p-104.jpg", "p-105.jpg", "p-106.jpg", "p-107.jpg", "p-108.jpg", "p-109.jpg", "p-110.jpg", "p-111.jpg", "p-112.jpg", "p-113.jpg", "p-114.jpg", "p-115.jpg", "p-116.jpg", "p-117.jpg", "p-118.jpg", "p-119.jpg", "p-120.jpg", "p-121.jpg", "p-122.jpg", "p-123.jpg", "p-124.jpg", "p-125.jpg", "p-126.jpg"]}, "Prepa CAPES AGREG": {"titre": "Prépa CAPES et agrégation", "pdf": "Prepa CAPES AGREG.pdf", "imgs": ["p-1.jpg", "p-2.jpg", "p-3.jpg", "p-4.jpg"]}, "PDC ready": {"titre": "Plans de classe prêts", "pdf": "PDC ready.pdf", "imgs": ["p-01.jpg", "p-02.jpg", "p-03.jpg", "p-04.jpg", "p-05.jpg", "p-06.jpg", "p-07.jpg", "p-08.jpg", "p-09.jpg", "p-10.jpg", "p-11.jpg", "p-12.jpg", "p-13.jpg", "p-14.jpg", "p-15.jpg", "p-16.jpg", "p-17.jpg", "p-18.jpg", "p-19.jpg", "p-20.jpg", "p-21.jpg", "p-22.jpg", "p-23.jpg"]}};
+
+  var vis = document.getElementById('vis');
+  var zone = document.getElementById('vis-feuilles');
+  var posY = 0;
+
+  function ouvrir(nom) {
+    var d = DOCS[nom];
+    if (!d) return;
+    document.getElementById('vis-titre').textContent = d.titre;
+    document.getElementById('vis-dl').href = 'pdf/' + d.pdf;
+    zone.innerHTML = d.imgs.map(function (f, i) {
+      return '<img src="pages/' + encodeURIComponent(nom) + '/' + encodeURIComponent(f) + '"'
+           + ' alt="Page ' + (i + 1) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '">'
+           + '<div class="numero">' + (i + 1) + ' / ' + d.imgs.length + '</div>';
+    }).join('');
+    zone.scrollTop = 0;
+    posY = window.scrollY;
+    vis.setAttribute('open', '');
+    document.body.style.position = 'fixed';
+    document.body.style.top = -posY + 'px';
+    document.body.style.width = '100%';
+  }
+
+  function fermer() {
+    vis.removeAttribute('open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    window.scrollTo(0, posY);
+    zone.innerHTML = '';
+  }
+
+  document.querySelectorAll('.apercu').forEach(function (b) {
+    b.addEventListener('click', function () { ouvrir(b.dataset.doc); });
+  });
+  document.getElementById('vis-fermer').addEventListener('click', fermer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && vis.hasAttribute('open')) fermer();
+  });
+
+  // Filtre par matière
+  document.querySelectorAll('.f').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.dataset.f;
+      b.parentNode.querySelectorAll('.f').forEach(function (x) { x.classList.remove('actif'); });
+      b.classList.add('actif');
+      b.closest('section').querySelectorAll('.carte').forEach(function (c) {
+        c.hidden = !!f && c.dataset.matiere !== f;
+      });
+    });
+  });
+
+  // ---- Personnalisation : ?a=<matiere> vient du QR code de l'agenda ----
+  var AGENDAS = {"B0D7YSBP7H": {"m": "svt", "nom": "Agenda Pandagro SVT bleu vert — L'ADN turquoise", "img": "1-agenda-svt-v2.webp"}, "B0H4QFCN8L": {"m": "svt", "nom": "Agenda Pandagro SVT blanc — L'Herbier", "img": "2-agenda-svt-v2.webp"}, "B0H4139XYM": {"m": "svt", "nom": "Agenda Pandagro SVT illustrations — Les Fossiles", "img": "3-agenda-svt-v2.webp"}, "B0H4FVYCR6": {"m": "svt", "nom": "Agenda Pandagro SVT violet — L'ADN vert", "img": "4-agenda-svt-v2.webp"}, "B0H41BZFPS": {"m": "svt", "nom": "Agenda Pandagro SVT rose — L'Abeille", "img": "5-agenda-svt-v2.webp"}, "B0H412B89Z": {"m": "svt", "nom": "Agenda Pandagro SVT orange rouge — L'ADN rose", "img": "6-agenda-svt-v2.webp"}, "B0H4145VD3": {"m": "svt", "nom": "Agenda Pandagro SVT jaune vert — Marie Curie", "img": "7-agenda-svt-v2.webp"}, "B0H6KNWYZC": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 8 — Le Colibri", "img": "8-agenda-svt-v2.webp"}, "B0H6YHGJZ8": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 9 — Le Cabinet de curiosités", "img": "9-agenda-svt-v2.webp"}, "B0H72CSLZ9": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 10 — Le Papillon", "img": "10-agenda-svt-v2.webp"}, "B0H741RT7G": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 11 — La Méduse", "img": "11-agenda-svt-v2.webp"}, "B0H6H8J3J2": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 12 — Le Labo", "img": "12-agenda-svt-v2.webp"}, "B0H83V1PLX": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 13 — Le Cabinet botanique", "img": "13-agenda-svt-v2.webp"}, "B0H6KLVBDS": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 14 — Le Panda", "img": "14-agenda-svt-v2.webp"}, "B0H6KN2X2Q": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 15 — La Coccinelle", "img": "15-agenda-svt-v2.webp"}, "B0H6QTFQFG": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 16 — Le Carnet naturaliste", "img": "16-agenda-svt-v2.webp"}, "B0H6YKZTJ3": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 17 — La Grenouille", "img": "17-agenda-svt-v2.webp"}, "B0H6YMWXBY": {"m": "svt", "nom": "Agenda Pandagro SVT modèle 18 — L'Océan", "img": "18-agenda-svt-v2.webp"}, "B0H7Z1PD9Y": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 2 — Schrödinger rouge", "img": "agenda-pc-2.webp"}, "B0HC7NZP2K": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 3 — Schrödinger vert", "img": "agenda-pc-3.webp"}, "B0HC87D4XN": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 4 — Schrödinger blanc", "img": "agenda-pc-4.webp"}, "B0HBP8PSQC": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 5 — Alice au pays des merveilles", "img": "agenda-pc-5.webp"}, "B0HBNW5HSP": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 6 — Alice et l'échiquier", "img": "agenda-pc-6.webp"}, "B0HF9DZ91N": {"m": "pc", "nom": "Agenda La Trousse Physique-Chimie couverture 7 — Galilée", "img": "agenda-pc-7.webp"}, "B0H7TCRGNF": {"m": "maths", "nom": "Agenda La Trousse Maths couverture 1 — L'Agenda de bord", "img": "agenda-maths-1.webp"}, "B0HFHWP3L2": {"m": "maths", "nom": "Agenda La Trousse Maths couverture 2 — Le Rubik's cube", "img": "agenda-maths-2.webp"}, "B0H7TDZR69": {"m": "francais", "nom": "Agenda La Trousse Français couverture 1 — L'Atelier", "img": "agenda-francais-1-v2.webp"}, "B0H9NK2L96": {"m": "francais", "nom": "Agenda La Trousse Français couverture 2 — Le Petit Prince", "img": "agenda-francais-2-v2.webp"}, "B0HB9RT28K": {"m": "francais", "nom": "Agenda La Trousse Français couverture 3 — Le Cubiste", "img": "agenda-francais-3-v2.webp"}, "B0HB9P9H5L": {"m": "francais", "nom": "Agenda La Trousse Français couverture 4 — Paris cubiste", "img": "agenda-francais-4-v2.webp"}, "B0HBB5D7HY": {"m": "francais", "nom": "Agenda La Trousse Français couverture 5 — Paris littéraire", "img": "agenda-francais-5-v2.webp"}, "B0HBNP66PN": {"m": "francais", "nom": "Agenda La Trousse Français couverture 6 — Le Corbeau et le Renard", "img": "agenda-francais-6-v2.webp"}, "B0HBP4BGNT": {"m": "francais", "nom": "Agenda La Trousse Français couverture 7 — Saint-Exupéry", "img": "agenda-francais-7-v2.webp"}, "B0HFLLGMWW": {"m": "francais", "nom": "Agenda La Trousse Français couverture 8 — Marcel Proust", "img": "agenda-francais-8-v2.webp"}, "B0H79T7YZX": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — L'Atelier", "img": "hg-classique-1.webp"}, "B0H9NTKP27": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — Olympe de Gouges", "img": "hg-classique-2.webp"}, "B0H9NV89YS": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — Les Monuments", "img": "hg-classique-3.webp"}, "B0H9NM7C2D": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — L'Antique", "img": "hg-classique-4.webp"}, "B0HB9QZKW7": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — Léonard de Vinci", "img": "hg-classique-5.webp"}, "B0HBP2MQFL": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — Napoléon", "img": "hg-classique-6.webp"}, "B0HFKTK8VM": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo — Cléopâtre", "img": "hg-classique-7.webp"}, "B0HFGR6PY8": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Ulysse", "img": "hg-mytho-1.webp"}, "B0HFGJBSZV": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Vénus", "img": "hg-mytho-2.webp"}, "B0HFGQ338F": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Zeus", "img": "hg-mytho-3.webp"}, "B0HFGFHTF1": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Poséidon", "img": "hg-mytho-4.webp"}, "B0HFGRXHYF": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Hélios", "img": "hg-mytho-5.webp"}, "B0HFGTSBKY": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Artémis", "img": "hg-mytho-6.webp"}, "B0HFGS6QV5": {"m": "hg", "nom": "Agenda La Trousse Histoire-Géo, série mythologie — Athéna", "img": "hg-mytho-7.webp"}, "B0H7TFQRH6": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 1 — L'Agenda de bord", "img": "agenda-eps-1.webp"}, "B0HDJK77PY": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 2 — Le Lion et le Rat", "img": "agenda-eps-2.webp"}, "B0HDJNZ9QJ": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 3 — Héraclès", "img": "agenda-eps-3.webp"}, "B0HDJSPTWG": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 4 — Atalante", "img": "agenda-eps-4.webp"}, "B0HCSW8M5R": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 5 — La Flamme olympique", "img": "agenda-eps-5.webp"}, "B0HDJNMJW8": {"m": "eps", "nom": "Agenda La Trousse EPS couverture 6 — La Route", "img": "agenda-eps-6.webp"}, "B0H7TFJPQM": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 1 — ¡Hola!", "img": "agenda-espa-1-v2.webp"}, "B0H9NJNMNZ": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 2 — La Guitare", "img": "agenda-espa-2-v2.webp"}, "B0HDMVTM1D": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 3 — Les Danseuses", "img": "agenda-espa-3-v2.webp"}, "B0HFLW1VZM": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 4", "img": "agenda-espa-4-v2.webp"}, "B0HDMMYRNL": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 5 — Don Quichotte", "img": "agenda-espa-5-v2.webp"}, "B0HDMR6K9P": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 6 — Le Flamenco", "img": "agenda-espa-6-v2.webp"}, "B0HFLGVWBJ": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 7", "img": "agenda-espa-7-v2.webp"}, "B0HDMP8F5H": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 8 — Día de los Muertos", "img": "agenda-espa-8-v2.webp"}, "B0HDMRY8BC": {"m": "espagnol", "nom": "Agenda La Trousse Espagnol couverture 9 — Paulo Coelho", "img": "agenda-espa-9-v2.webp"}, "B0H8575XJF": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 1 — L'Agenda Enseignant", "img": "1-agenda-prof-college-lycee-3d-v4.webp"}, "B0H8LSYQHL": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 2 — Le Hibou", "img": "2-agenda-prof-college-lycee-3d-v4.webp"}, "B0H8KG21QM": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 3 — L'Agenda Enseignante", "img": "3-agenda-prof-college-lycee-3d-v4.webp"}, "B0H8NSKNHG": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 4 — Le Lycée général", "img": "4-agenda-prof-college-lycee-3d-v4.webp"}, "B0H8KD7CWT": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 5 — What the Phoque ?", "img": "5-agenda-prof-college-lycee-3d-v4.webp"}, "B0H95FJ2LQ": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 6 — Le Super agenda", "img": "6-agenda-prof-college-lycee-3d-v4.webp"}, "B0H95G6RC3": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 7 — Journal du professeur", "img": "7-agenda-prof-college-lycee-3d-v4.webp"}, "B0H9554B6W": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 8 — Atlas", "img": "8-agenda-prof-college-lycee-3d-v4.webp"}, "B0H957XC42": {"m": "pedago", "nom": "Agenda La Trousse Enseignant couverture 9 — What the Phoque ? lycée", "img": "9-agenda-prof-college-lycee-3d-v4.webp"}, "B0H8757RWS": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 1 — Let's learn English!", "img": "agenda-anglais-1.webp"}, "B0H95QXH5T": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 2 — Sherlock Holmes", "img": "agenda-anglais-2.webp"}, "B0H95BZ11T": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 3 — Edgar Allan Poe", "img": "agenda-anglais-3.webp"}, "B0H95GMFNN": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 4 — New York", "img": "agenda-anglais-4.webp"}, "B0H9H51LC1": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 5 — Shakespeare", "img": "agenda-anglais-5.webp"}, "B0H9LPTY49": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 6 — Alice bleue", "img": "agenda-anglais-6.webp"}, "B0HCT7QKTV": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 7 — Alice et le Lapin blanc", "img": "agenda-anglais-7.webp"}, "B0HCSSWJLN": {"m": "anglais", "nom": "Agenda La Trousse Anglais couverture 8 — Route 66", "img": "agenda-anglais-8.webp"}};
+  var REPLI = "https://www.amazon.fr/review/review-your-purchases";
+  var LABELS = {"svt": "SVT", "maths": "Maths", "francais": "Français", "anglais": "Anglais", "espagnol": "Espagnol", "hg": "Histoire-Géo", "pc": "Physique-Chimie", "eps": "EPS", "pedago": "Pédagogie"};
+  // Les slugs de /ressources et ceux d'ici ne portaient pas le même nom pour
+  // l'agenda enseignant : le formulaire envoie `enseignant`, cette page classe
+  // ses cartes sous `pedago`. Résultat, `?a=enseignant` n'était pas reconnu et
+  // affichait les NEUF matières au lieu d'une. Mesuré le 23/08/2026.
+  var ALIAS = { enseignant: 'pedago', pedagogie: 'pedago' };
+  var brut = (new URLSearchParams(location.search).get('a') || '').trim();
+  var agenda = AGENDAS[brut.toUpperCase()] || null;   // un ASIN désigne UN agenda précis
+  var p = agenda ? agenda.m : brut.toLowerCase();     // sinon on retombe sur la matière
+  p = ALIAS[p] || p;
+  var connue = Object.prototype.hasOwnProperty.call(LABELS, p);
+
+  if (connue) {
+    // 1. On ne garde que les anecdotes de sa matière, et on retire les filtres
+    document.querySelectorAll('.carte[data-matiere]').forEach(function (c) {
+      if (c.dataset.matiere && c.dataset.matiere !== p) c.hidden = true;
+    });
+    var f = document.querySelector('.filtres');
+    if (f) f.remove();
+    // le badge de matière ferait doublon puisque toute la page est déjà sur cette matière
+    document.querySelectorAll('.tag').forEach(function (t) { t.remove(); });
+
+    // 2. Les sections propres à une AUTRE matière disparaissent ; celle de SA
+    //    matière est repliée dans le bloc des anecdotes, tout au même endroit.
+    var cible = document.querySelector('#anecdotes .grille');
+    document.querySelectorAll('section[data-section-matiere]').forEach(function (sec) {
+      var m = sec.dataset.sectionMatiere;
+      if (!m || m !== p) return;   // cachée d'origine : rien à faire pour les autres
+      if (cible) {
+        sec.querySelectorAll('.carte').forEach(function (c) { cible.appendChild(c); });
+        sec.hidden = true;
+        var h = document.querySelector('#anecdotes h2');
+        var c2 = document.querySelector('#anecdotes .chapo');
+        if (h) h.textContent = 'Tes ressources ' + LABELS[p];
+        if (c2) c2.textContent = 'Les anecdotes à raconter, et tout ce qui va avec.';
+      }
+    });
+
+    // 3. Une section vidée de toutes ses cartes n'a plus lieu d'être
+    document.querySelectorAll('section').forEach(function (sec) {
+      var cartes = sec.querySelectorAll('.carte');
+      if (cartes.length && ![].some.call(cartes, function (c) { return !c.hidden; })) {
+        sec.hidden = true;
+      }
+    });
+
+    // 4. On le dit, et on laisse un moyen de tout revoir
+    document.title = 'Tes ressources ' + LABELS[p] + ' — La Trousse';
+    var sous = document.querySelector('header p');
+    sous.textContent = 'Tout ce qui accompagne ton agenda de ' + LABELS[p]
+      + ', à consulter ici ou à télécharger. Rien à installer, pas de compte à créer.';
+
+
+  }
+
+  // Le compteur suit ce qui est réellement à l'écran : une carte dans une
+  // section cachée (le coin d'une autre matière) ne doit pas être comptée.
+  function recompter() {
+    var n = 0;
+    document.querySelectorAll('.carte').forEach(function (c) {
+      if (c.offsetParent || c.getClientRects().length) n++;
+    });
+    document.querySelector('.compte').textContent =
+      n + (n > 1 ? ' documents' : ' document') + ' · accès libre';
+  }
+
+  // Avis : lien direct vers SON agenda si on le connaît, repli sinon
+  var avis = document.getElementById('lien-avis');
+  var repli = document.getElementById('lien-repli');
+  repli.href = REPLI;
+  if (agenda) {
+    avis.href = 'https://www.amazon.fr/review/create-review?asin=' + brut.toUpperCase();
+    if (agenda.img) {
+      var vign = document.createElement('img');
+      vign.className = 'couv';
+      vign.src = 'https://la-trousse.fr/img/' + agenda.img;
+      vign.alt = agenda.nom;
+      vign.loading = 'lazy';
+      vign.onerror = function () {
+        var b = this.closest('.avis');
+        this.remove();
+        if (b) b.classList.remove('avec-couv');       // couverture retirée du site
+      };
+      var bloc = document.querySelector('.avis');
+      var texte = document.createElement('div');
+      texte.className = 'avis-texte';
+      while (bloc.firstChild) texte.appendChild(bloc.firstChild);
+      bloc.appendChild(vign);
+      bloc.appendChild(texte);
+      bloc.classList.add('avec-couv');
+    }
+    avis.textContent = 'Laisser un avis sur ton agenda';
+    document.querySelector('.avis p').textContent =
+      "Tes ressources sont juste en dessous, sans condition. Mais si ton agenda de "
+      + LABELS[p] + " te sert au quotidien, un avis aide les collègues à se décider, "
+      + "et nous à savoir quoi améliorer. Ça prend une minute, et tu y dis ce que tu penses vraiment.";
+  } else {
+    // agenda inconnu : couverture retirée depuis, ou choix « je ne trouve pas le mien »
+    avis.href = REPLI;
+    avis.textContent = 'Laisser un avis sur ton agenda';
+    repli.hidden = true;
+  }
+
+  recompter();
+
+  var bas = document.getElementById('lien-avis-bas');
+  if (bas) bas.href = avis.href;
+
+  // Les liens internes gardent la matière
+  if (connue) {
+    document.querySelectorAll('a.lire').forEach(function (a) {
+      a.href = a.getAttribute('href') + '?a=' + p;
+    });
+  }
+})();
+</script>
+</body>
+</html>

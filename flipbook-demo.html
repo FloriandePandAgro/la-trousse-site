@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Feuilletage maison — démonstration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1e2d5a;--navy-ink:#16213f;--wash:#eff2f9;--wash2:#f6f8fc;--muted:#5f6c8a;--line:#e3e8f2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito Sans',system-ui,sans-serif;color:var(--navy-ink);background:#fff}
+  h1,h2{font-family:'Baloo 2',system-ui,sans-serif;margin:0}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff;padding:26px 0}
+  header h1{font-size:26px}
+  header p{margin:6px 0 0;opacity:.75;font-size:14px}
+  .sec{padding:38px 0}
+  .wash{background:var(--wash2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#3d5fc4;text-align:center}
+  h2{font-size:28px;text-align:center;margin:8px 0 6px}
+  .lead{text-align:center;color:var(--muted);max-width:640px;margin:0 auto 26px;font-size:15px}
+  .choix{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px}
+  .choix button{font:700 13px/1 'Nunito Sans',sans-serif;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+  .choix button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .notes{max-width:720px;margin:34px auto 0;font-size:14px;color:var(--muted);line-height:1.65}
+  .notes li{margin:6px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Feuilletage « maison » — démonstration</h1>
+    <p>Remplace l’iframe Heyzine. Même PDF, mais sans logo, sans icônes inutiles, et avec une couverture par matière.</p>
+  </div>
+</header>
+
+<section class="sec wash">
+  <div class="wrap">
+    <div class="eyebrow">Feuilletez l’agenda</div>
+    <h2>Découvrez l’intérieur page par page</h2>
+    <p class="lead">Cliquez sur les flèches, sur une moitié de page, ou faites glisser pour tourner les pages. Les flèches du clavier fonctionnent aussi.</p>
+
+    <div class="choix" id="choix" aria-label="Changer la couverture">
+      <button type="button" data-m="eps" aria-pressed="true">EPS</button>
+      <button type="button" data-m="svt" aria-pressed="false">SVT</button>
+      <button type="button" data-m="maths" aria-pressed="false">Maths</button>
+      <button type="button" data-m="francais" aria-pressed="false">Français</button>
+      <button type="button" data-m="histoire-geographie" aria-pressed="false">Histoire-Géo</button>
+      <button type="button" data-m="physique-chimie" aria-pressed="false">Physique-Chimie</button>
+      <button type="button" data-m="anglais" aria-pressed="false">Anglais</button>
+      <button type="button" data-m="espagnol" aria-pressed="false">Espagnol</button>
+      <button type="button" data-m="enseignant" aria-pressed="false">Enseignant</button>
+    </div>
+
+    <div class="lt-fb" id="demo" data-total="60" data-pages="/img/flip/p" data-couverture="/img/flip/couv-eps.webp"></div>
+
+    <div class="choix" id="sons" aria-label="Comparer les bruitages" style="margin:22px 0 0">
+      <span style="align-self:center;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#94a0bd;margin-right:4px">Bruit des pages</span>
+      <button type="button" data-son="/son/pages.mp3" data-n="3" aria-pressed="true">Celui du site</button>
+      <button type="button" data-son="/son/pages-papier.mp3" data-n="4" aria-pressed="false">Le libre de droits</button>
+    </div>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin:10px 0 0">Choisis, puis tourne quelques pages. Dis-moi lequel on garde.</p>
+
+    <ul class="notes">
+      <li><strong>Aucun logo</strong> : les pages sont servies depuis la-trousse.fr, plus depuis heyzine.com.</li>
+      <li><strong>Aucune icône inutile</strong> : loupe, plein écran, son et partage ont disparu. Il reste deux flèches, un curseur et le numéro de page.</li>
+      <li><strong>La couverture suit la matière</strong> : la page EPS montre une couverture EPS. Le bouton ci-dessus change juste l’attribut <code>data-couverture</code>.</li>
+      <li><strong>Le bruit du papier</strong> : chaque page tournée fait son bruit, tiré au sort parmi trois, avec une variation de hauteur — deux pages ne sonnent jamais pareil. Le petit haut-parleur à droite du numéro le coupe.</li>
+      <li><strong>Chaque page est remplaçable</strong> : ce sont 60 fichiers, <code>p01</code> à <code>p60</code>, dans le dossier <code>img/flip</code>. On peut en changer une sans toucher au reste.</li>
+    </ul>
+  </div>
+</section>
+
+<script src="/js/flipbook.js" defer></script>
+<script>
+// Démonstration seulement : ?p=N ouvre directement une double page, ?t=0.5 fige
+// une page à mi-tour (sert aux captures de contrôle).
+window.addEventListener('load', function () {
+  var u = new URLSearchParams(location.search);
+  var f = document.getElementById('demo').feuilletage;
+  if (!f) return;
+  if (u.has('p')) { f.pos = parseInt(u.get('p'), 10) || 0; f.peindre(); f.precharger(); }
+  if (u.has('t')) { if (f.preparer(1)) f.progres(parseFloat(u.get('t'))); }
+});
+document.getElementById('sons').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  var s = window.LTFeuilletage.son;
+  s.utiliser(b.dataset.son, parseInt(b.dataset.n, 10));
+  s.actif = true;
+  // On fait entendre tout de suite celui qu'on vient de choisir.
+  setTimeout(function () { s.dernier = 0; s.jouer(false); }, 350);
+});
+
+document.getElementById('choix').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  var bloc = document.getElementById('demo');
+  bloc.setAttribute('data-couverture', '/img/flip/couv-' + b.dataset.m + '.webp');
+  bloc.innerHTML = ''; bloc.dataset.monte = '';
+  window.LTFeuilletage.demarrer();
+});
+</script>
+</body>
+</html>

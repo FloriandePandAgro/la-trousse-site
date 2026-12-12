@@ -1,5 +1,10 @@
 /merci    /merci/index.html    200
 
+# Les URL par matière (/agenda-votre-avis-compte/pc) sont servies par
+# functions/agenda-votre-avis-compte/[matiere].js — une réécriture 200 ici
+# était ignorée : le routeur d'assets de Pages passait avant et renvoyait un
+# 308 vers l'index, en perdant la matière.
+
 /avis/svt          /agenda-votre-avis-compte/?m=svt          302
 /avis/maths        /agenda-votre-avis-compte/?m=maths        302
 /avis/pc           /agenda-votre-avis-compte/?m=pc           302
