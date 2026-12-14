@@ -4,7 +4,8 @@
 // leur vend rien : on les inscrit pour la prévente de mars, à prix coûtant, et on
 // pourra les recontacter dès que les nouveaux agendas sortent.
 //
-// Chaque inscrit reçoit DEUX tags systeme.io :
+// Repère fiable : le champ `couverture_attendue` reçoit « Prévente <Matière> » (voir étape 2).
+// En plus, si le plan systeme.io le permet, DEUX tags :
 //   « 🎒 La Trousse - Prévente »             → toute la liste, pour l'annonce générale
 //   « 🎒 La Trousse - Prévente <Matière> »   → pour n'écrire qu'aux profs d'UNE matière
 // Les tags par matière sont créés à la première inscription s'ils n'existent pas :
@@ -123,18 +124,40 @@ export async function onRequestPost({ request, env }) {
     }
     if (!contactId) return json(502, { error: 'Contact introuvable' });
 
-    // 2. Les deux tags. ⚠️ systeme.io attend `tagId`, pas `id`.
-    //    Un contact qui a déjà le tag répond 4xx : ce n'est pas une erreur, et
-    //    c'est ce qui évite un second accusé de réception.
+    // 2. Le repère « Prévente <Matière> » dans le champ `couverture_attendue`
+    //    (cumulatif, comme /api/waitlist). 🔴 14/12/2026 : systeme.io refuse de
+    //    créer les tags (« Please upgrade your plan to create more tags ») : le
+    //    champ est la trace fiable, filtrable dans systeme.io. Aucune campagne ne
+    //    part sur ce champ seul (la campagne « attente couvertures » part sur son TAG).
+    const repere = 'Prévente ' + MATIERES[slug];
     let nouveau = false;
+    try {
+      const q = await fetch(SIO + '/contacts?email=' + encodeURIComponent(email), { headers: entetes });
+      const f = await q.json().catch(() => null);
+      const items = f && (f.items || f);
+      const contact = Array.isArray(items) && items.length ? items[0] : null;
+      const avant = ((contact && contact.fields || []).find(x => x.slug === 'couverture_attendue') || {}).value || '';
+      const liste = avant.split(',').map(x => x.trim()).filter(Boolean);
+      if (liste.indexOf(repere) === -1) {
+        liste.push(repere); nouveau = true;
+        const m = await fetch(SIO + '/contacts/' + contactId, {
+          method: 'PATCH',
+          headers: { ...entetes, 'Content-Type': 'application/merge-patch+json' },
+          body: JSON.stringify({ fields: [{ slug: 'couverture_attendue', value: liste.join(', ').slice(0, 250) }] })
+        });
+        if (!m.ok) console.error('SIO champ prévente:', m.status, await m.text());
+      }
+    } catch (e) { console.error('SIO champ prévente exception:', e.message); }
+
+    // 2 bis. Les tags, si systeme.io accepte (tag existant ou place libre).
+    //    ⚠️ systeme.io attend `tagId`, pas `id`.
     for (const nom of [TAG_GENERAL, TAG_GENERAL + ' ' + MATIERES[slug]]) {
       const id = await idTag(entetes, nom);
       if (!id) continue;
       const t = await fetch(SIO + '/contacts/' + contactId + '/tags', {
         method: 'POST', headers: entetes, body: JSON.stringify({ tagId: id })
       });
-      if (t.ok) { if (nom !== TAG_GENERAL) nouveau = true; }
-      else console.error('SIO tag', nom, t.status, await t.text());
+      if (!t.ok) console.error('SIO tag', nom, t.status, await t.text());
     }
 
     // 3. L'accusé, seulement pour une inscription nouvelle à cette matière.
