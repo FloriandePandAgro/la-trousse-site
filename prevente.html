@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévente des agendas 2027-2028 à prix coûtant | La Trousse</title>
+<meta name="description" content="Inscris-toi à la prévente des agendas La Trousse 2027-2028 : en mars, réserve l'agenda de ta matière à prix coûtant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/img/logo-flavicon-la-trousse-en-flavicon-la-trousse-en-blanc-sur-fond-bleu-sans-fond.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Nunito Sans',system-ui,Arial,sans-serif;
+  background:#eff2f9;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  --navy:#1e2d5a;--navy2:#2a3d6f;--navy-ink:#16213f;
+  --accent:#3d5fc4;--line:#e3e8f2;--muted:#5f6c8a;
+}
+
+.card{
+  background:#fff;
+  border-radius:24px;
+  box-shadow:0 20px 60px rgba(30,45,90,.13);
+  padding:48px 44px;
+  width:100%;
+  max-width:480px;
+  text-align:center;
+}
+
+.logo{height:40px;width:auto;margin:0 auto 32px;display:block;}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--accent);font-size:11.5px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;
+}
+.eyebrow::before,.eyebrow::after{content:'';width:18px;height:2px;background:var(--accent);border-radius:2px;}
+
+h1{
+  font-family:'Baloo 2',cursive;font-weight:800;
+  color:var(--navy-ink);font-size:clamp(1.5rem,3.5vw,2rem);
+  line-height:1.15;margin-bottom:10px;
+}
+h1 em{font-style:normal;color:var(--accent);}
+
+.sub{font-size:.93rem;color:var(--muted);line-height:1.6;margin-bottom:28px;}
+
+.form{display:flex;flex-direction:column;gap:12px;}
+
+input{
+  width:100%;padding:14px 16px;
+  border:2px solid var(--line);border-radius:12px;
+  font-family:'Nunito Sans',sans-serif;font-size:.97rem;font-weight:600;
+  color:var(--navy-ink);outline:none;
+  transition:border-color .18s;
+}
+input::placeholder{color:#b0bace;font-weight:400;}
+input:focus{border-color:var(--accent);}
+
+button{
+  width:100%;padding:16px;
+  background:var(--navy);color:#fff;border:0;border-radius:12px;
+  font-family:'Nunito Sans',sans-serif;font-size:1rem;font-weight:800;
+  cursor:pointer;box-shadow:0 6px 20px rgba(30,45,90,.2);
+  transition:transform .18s,box-shadow .18s,background .18s;
+}
+button:hover{background:var(--navy2);transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,45,90,.28);}
+button:disabled{opacity:.6;cursor:default;transform:none;}
+
+.legal{font-size:11.5px;color:#b0bace;margin-top:4px;}
+
+.error{display:none;color:#c0392b;font-size:.88rem;font-weight:600;margin-top:2px;}
+.error.show{display:block;}
+
+.success{display:none;flex-direction:column;align-items:center;gap:12px;}
+.success.show{display:flex;}
+.success-icon{font-size:48px;}
+.success h2{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:700;color:var(--navy-ink);}
+.success p{font-size:.93rem;color:var(--muted);line-height:1.6;}
+/* Invitation à laisser un avis, affichée une fois inscrit */
+.avis{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);width:100%;}
+/* La carte s'élargit pour les couvertures : 480px les écrase. */
+.card.large{max-width:940px;}
+.avis-titre{font-family:'Baloo 2',cursive;font-size:1.06rem;font-weight:700;color:var(--navy-ink);margin-bottom:4px;}
+.avis-sub{font-size:.88rem;color:var(--muted);margin-bottom:14px;}
+.avis-bulles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+.avis-bulle{
+  display:inline-block;padding:8px 15px;border-radius:999px;
+  border:1.5px solid var(--line);background:#fff;
+  font-family:'Nunito Sans',system-ui,Arial,sans-serif;font-size:.88rem;font-weight:600;
+  color:var(--navy);text-decoration:none;transition:border-color .15s,color .15s,transform .15s;
+}
+.avis-bulle:hover{border-color:var(--navy);color:var(--navy-ink);transform:translateY(-1px);}
+.avis-bulle.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 4px 14px rgba(30,45,90,.22);}
+.mat-q{font-family:'Baloo 2',cursive;font-size:1rem;font-weight:700;color:var(--navy-ink);text-align:center;margin-bottom:2px;}
+/* 4 colonnes sur ordinateur dans une carte large : les couvertures restent
+   parfaitement identifiables, et on voit plus de modèles sans défiler. */
+.avis-grille{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.avis-carte{
+  display:block;background:#fff;border-radius:14px;overflow:hidden;text-decoration:none;
+  box-shadow:0 3px 12px rgba(30,45,90,.09);border:2px solid transparent;
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  /* 🔴 Ce sont des <button> : sans ça, le padding:16px de la règle globale
+     s'applique et mange 32 px sur 108 — la couverture perdait un tiers de sa
+     largeur pour du vide. C'était le « cadre inutile » visible à l'écran. */
+  padding:0;
+}
+.avis-carte:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(30,45,90,.17);border-color:var(--navy);}
+/* Un SEUL cadre : la carte blanche. Pas de fond gris derrière l'image, il
+   faisait un second cadre et volait de la place à la couverture. */
+.avis-carte img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block;background:none;padding:0;}
+.avis-carte span{
+  display:block;text-align:center;padding:6px 4px 8px;
+  font-size:.76rem;font-weight:800;color:var(--navy);
+}
+.avis-carte:hover span{color:var(--navy-ink);}
+.avis-carte.on{border-color:var(--navy);box-shadow:0 10px 26px rgba(30,45,90,.2);}
+/* Rappel de l'agenda choisi, au-dessus du formulaire */
+.agenda-choisi{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px;}
+.agenda-choisi img{height:74px;width:auto;border-radius:8px;background:#f6f8fc;padding:4px;}
+.agenda-choisi b{font-family:'Baloo 2',cursive;font-size:1rem;color:var(--navy-ink);}
+.agenda-choisi small{display:block;font-family:'Nunito Sans',sans-serif;font-size:.82rem;color:var(--muted);font-weight:600;}
+.lien-retour{
+  width:auto;background:none;border:0;box-shadow:none;padding:6px 0;margin:2px auto 0;
+  color:var(--muted);font-size:.84rem;font-weight:600;cursor:pointer;
+}
+.lien-retour:hover{background:none;color:var(--navy);transform:none;box-shadow:none;}
+/* Bouton d'avis Amazon sur l'écran final */
+.cta-avis{
+  display:inline-block;background:var(--navy);color:#fff;border-radius:12px;
+  padding:14px 22px;font-size:.97rem;font-weight:800;text-decoration:none;
+  box-shadow:0 6px 20px rgba(30,45,90,.2);transition:background .18s,transform .18s;
+}
+.cta-avis:hover{background:var(--accent);transform:translateY(-2px);}
+@media(max-width:760px){
+  /* 3 colonnes sur mobile : à 2, il faut défiler beaucoup trop pour voir la
+     série entière. Toute la place gagnée va à l'image, pas aux marges. */
+  .avis-grille{grid-template-columns:repeat(3,1fr);gap:4px;}
+  .avis-carte{border-width:1px;border-radius:10px;}
+  .avis-carte span{padding:4px 2px 6px;}
+}
+@media(max-width:520px){
+  .card{padding:36px 24px;}
+  /* À l'étape des couvertures, la carte va quasiment bord à bord : chaque
+     pixel de marge est un pixel de moins sur la couverture, et c'est elle
+     qu'on doit reconnaître. */
+  body:has(.card.large){padding:10px;}
+  .card.large{padding:24px 4px;border-radius:16px;}
+  .avis-carte span{font-size:.66rem;line-height:1.2;}
+}
+#mat-choix .avis-bulle{width:auto;padding:10px 16px;box-shadow:none;}
+#mat-choix .avis-bulle:hover{background:#fff;box-shadow:none;}
+.etapes{display:flex;flex-direction:column;gap:10px;text-align:left;margin:0 0 26px;padding:16px 18px;background:#f6f8fc;border-radius:14px;}
+.etapes div{display:flex;gap:12px;align-items:baseline;font-size:.9rem;color:var(--navy-ink);line-height:1.5;}
+.etapes b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:.78rem;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <img src="/img/logo-sans-fond-la-trousse.png" alt="La Trousse" class="logo">
+
+  <div id="form-block">
+    <div class="eyebrow">Agendas 2027-2028</div>
+    <h1>Ton prochain agenda <em>à prix coûtant</em></h1>
+    <p class="sub">Les agendas de l'an prochain sortent en mars. Inscris-toi maintenant et réserve le tien à prix coûtant pendant la prévente.</p>
+
+    <div class="etapes">
+      <div><b>1</b><span>Tu choisis ta matière et tu laisses ton mail.</span></div>
+      <div><b>2</b><span>En mars, on t'écrit à l'ouverture de la prévente.</span></div>
+      <div><b>3</b><span>Tu prends ton agenda à prix coûtant, si tu le veux. Rien n'est engagé aujourd'hui.</span></div>
+    </div>
+
+    <!-- Étape 1 : la matière. Elle pose le tag « Prévente <matière> » dans systeme.io,
+         pour prévenir chacun de l'agenda de SA matière et de rien d'autre. -->
+    <div id="etape-matiere">
+      <div class="mat-q">Tu enseignes quelle matière ?</div>
+      <div class="avis-bulles" id="mat-choix">
+        <button type="button" class="avis-bulle" data-s="svt" data-nom="SVT">SVT</button>
+        <button type="button" class="avis-bulle" data-s="maths" data-nom="Maths">Maths</button>
+        <button type="button" class="avis-bulle" data-s="pc" data-nom="Physique-Chimie">Physique-Chimie</button>
+        <button type="button" class="avis-bulle" data-s="francais" data-nom="Français">Français</button>
+        <button type="button" class="avis-bulle" data-s="hg" data-nom="Histoire-Géo">Histoire-Géo</button>
+        <button type="button" class="avis-bulle" data-s="eps" data-nom="EPS">EPS</button>
+        <button type="button" class="avis-bulle" data-s="espagnol" data-nom="Espagnol">Espagnol</button>
+        <button type="button" class="avis-bulle" data-s="anglais" data-nom="Anglais">Anglais</button>
+        <button type="button" class="avis-bulle" data-s="enseignant" data-nom="Enseignant">Une autre matière</button>
+      </div>
+    </div>
+
+    <form class="form" id="lt-pv-form" name="prevente" style="display:none;">
+      <div class="agenda-choisi" id="agenda-choisi"></div>
+      <input type="text" name="firstName" placeholder="Ton prénom" autocomplete="given-name" required>
+      <input type="email" name="email" placeholder="Ton adresse mail" autocomplete="email" required>
+      <button type="submit">Je m'inscris à la prévente</button>
+      <button type="button" class="lien-retour" id="retour-matiere">Changer de matière</button>
+      <p class="error" id="form-error">L'inscription n'a pas abouti. Réessaie dans un instant, ou écris-nous à contact@la-trousse.fr.</p>
+      <p class="legal">Un mail à l'ouverture de la prévente, puis les nouveautés de ta matière. Désinscription en un clic.</p>
+    </form>
+  </div>
+
+  <div class="success" id="form-success">
+    <h2>C'est noté !</h2>
+    <p id="succes-texte">On t'écrit en mars, dès l'ouverture de la prévente.</p>
+    <p>Un mail de confirmation vient de partir. Regarde dans tes spams s'il n'arrive pas.</p>
+  </div>
+</div>
+
+<script>
+var choix = { matiere: '', nomMatiere: '' };
+var elMatiere = document.getElementById('etape-matiere');
+var elForm = document.getElementById('lt-pv-form');
+
+function montrer(etape) {
+  elMatiere.style.display = etape === 'matiere' ? '' : 'none';
+  elForm.style.display = etape === 'form' ? 'flex' : 'none';
+}
+
+function libelle(c) {
+  if (c.matiere === 'enseignant') return "l'agenda enseignant collège-lycée";
+  return (/^[AEIOUH]/.test(c.nomMatiere) ? "l'agenda d'" : "l'agenda de ") + c.nomMatiere;
+}
+
+document.getElementById('mat-choix').addEventListener('click', function (e) {
+  var b = e.target.closest('.avis-bulle');
+  if (!b) return;
+  choix.matiere = b.dataset.s;
+  choix.nomMatiere = b.dataset.nom;
+  var box = document.getElementById('agenda-choisi');
+  box.textContent = '';
+  var d = document.createElement('div');
+  var t = document.createElement('b'); t.textContent = 'Prévente : ' + libelle(choix);
+  var s = document.createElement('small'); s.textContent = 'Agenda 2027-2028';
+  d.appendChild(t); d.appendChild(s); box.appendChild(d);
+  montrer('form');
+});
+
+document.getElementById('retour-matiere').addEventListener('click', function () { montrer('matiere'); });
+
+elForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = this.querySelector('button[type="submit"]');
+  var err = document.getElementById('form-error');
+  err.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours…';
+  var data = new FormData(this);
+  (window.ltEnvoyer || window.fetch)('/api/prevente', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: (data.get('email') || '').trim(),
+      firstName: (data.get('firstName') || '').trim(),
+      matiere: choix.matiere
+    })
+  }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    document.getElementById('succes-texte').textContent =
+      "On t'écrit en mars, dès l'ouverture de la prévente de " + libelle(choix) + '.';
+    document.getElementById('form-block').style.display = 'none';
+    document.getElementById('form-success').style.display = 'flex';
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = 'Réessayer';
+    err.classList.add('show');
+  });
+});
+
+montrer('matiere');
+</script>
+<script src="/js/garde.js" defer></script><script src="/js/stats.js" defer></script>
+</body>
+</html>
